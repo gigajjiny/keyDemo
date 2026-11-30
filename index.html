@@ -637,94 +637,251 @@
       t._timer = setTimeout(() => t.classList.remove('show'), 1400);
     }
 
-    function generateDifferencesOnCopy(img) {
+    // =========================================================================
+    // 자연스러운 포스터 변형 엔진 (원형 티 없이 인쇄물 자체를 수정한 듯한 효과)
+    // 1. strokeAdd: 글자/일러스트 윤곽선에서 잉크 색을 추출해 자연스러운 획/점 추가
+    // 2. selectiveColor: 동그란 영역이 아닌 특정 사물/글자 픽셀 색상만 정밀 교체
+    // 3. seamlessErase: 작은 글자나 장식을 주변 배경 결로 자연스럽게 지우기
+    // 4. organicFlip: 작은 소품/문양만 티 나지 않게 좌우 반전
+    // =========================================================================
+    function generateNaturalDifferences(img) {
       const w = img.naturalWidth || img.width;
       const h = img.naturalHeight || img.height;
 
       const off = document.createElement('canvas');
       off.width = w;
       off.height = h;
-      const octx = off.getContext('2d');
+      const octx = off.getContext('2d', { willReadFrequently: true });
       octx.drawImage(img, 0, 0, w, h);
 
-      const generated = [];
-      const minDistance = 0.19;
-      const spotRadiusRatio = 0.068;
-      const editTypes = ['hueShift', 'mirrorPatch', 'cloneErase', 'invertContrast', 'hueShift'];
+      const srcData = octx.getImageData(0, 0, w, h);
+      const pixels = srcData.data;
 
-      let attempts = 0;
-      while (generated.length < TOTAL_SPOTS && attempts < 400) {
-        attempts++;
-        const nx = 0.17 + Math.random() * 0.66;
-        const ny = 0.17 + Math.random() * 0.66;
+      // 이미지 전체에서 디테일(글자 획, 일러스트 선, 색상 대비)이 살아있는 후보 지점 탐색
+      const candidates = [];
+      const step = Math.max(8, Math.floor(Math.min(w, h) / 48));
+      const marginX = Math.floor(w * 0.13);
+      const marginY = Math.floor(h * 0.13);
 
-        const tooClose = generated.some((s) => Math.hypot(s.nx - nx, s.ny - ny) < minDistance);
-        if (tooClose) continue;
+      for (let y = marginY; y < h - marginY; y += step) {
+        for (let x = marginX; x < w - marginX; x += step) {
+          const idx = (y * w + x) * 4;
+          const r = pixels[idx], g = pixels[idx + 1], b = pixels[idx + 2];
 
-        const type = editTypes[generated.length % editTypes.length];
-        generated.push({
-          nx,
-          ny,
-          nr: spotRadiusRatio,
+          // 우측 및 하단 인접 픽셀과의 대비(엣지 강도) 계산
+          const idxR = (y * w + Math.min(w - 1, x + 4)) * 4;
+          const idxD = (Math.min(h - 1, y + 4) * w + x) * 4;
+          const diffR = Math.abs(r - pixels[idxR]) + Math.abs(g - pixels[idxR + 1]) + Math.abs(b - pixels[idxR + 2]);
+          const diffD = Math.abs(r - pixels[idxD]) + Math.abs(g - pixels[idxD + 1]) + Math.abs(b - pixels[idxD + 2]);
+          const edgeScore = diffR + diffD;
+
+          // 채도 계산 (컬러 소품 감지용)
+          const maxC = Math.max(r, g, b);
+          const minC = Math.min(r, g, b);
+          const satScore = maxC - minC;
+
+          if (edgeScore > 110 || satScore > 65) {
+            candidates.push({
+              x, y,
+              nx: x / w,
+              ny: y / h,
+              edgeScore,
+              satScore,
+              r, g, b
+            });
+          }
+        }
+      }
+
+      // 후보 섞기
+      for (let i = candidates.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+      }
+
+      const selected = [];
+      const minDist = 0.21;
+      const modes = ['strokeAdd', 'selectiveColor', 'seamlessErase', 'organicFlip', 'strokeAdd'];
+
+      for (const cand of candidates) {
+        if (selected.length >= TOTAL_SPOTS) break;
+        if (selected.some((s) => Math.hypot(s.nx - cand.nx, s.ny - cand.ny) < minDist)) continue;
+
+        let mode = modes[selected.length % modes.length];
+        if (mode === 'selectiveColor' && cand.satScore < 55) mode = 'strokeAdd';
+        if (mode === 'strokeAdd' && cand.edgeScore < 120) mode = 'seamlessErase';
+
+        selected.push({
+          ...cand,
+          mode,
+          nr: 0.055,
           found: false,
-          type,
           hintPulse: 0
         });
       }
 
-      generated.forEach((spot) => {
-        const cx = Math.round(spot.nx * w);
-        const cy = Math.round(spot.ny * h);
-        const r = Math.max(18, Math.round(Math.min(w, h) * spot.nr));
+      // 각 지점에 원형 티가 나지 않는 자연스러운 변형 적용
+      selected.forEach((spot) => {
+        const cx = spot.x;
+        const cy = spot.y;
+        const size = Math.max(14, Math.round(Math.min(w, h) * 0.036));
 
-        octx.save();
-        octx.beginPath();
-        octx.arc(cx, cy, r, 0, Math.PI * 2);
-        octx.clip();
+        if (spot.mode === 'strokeAdd') {
+          // 1. 글자나 선에서 가장 진한 잉크 색상을 추출하여 자연스러운 획/장식 추가
+          let inkR = spot.r, inkG = spot.g, inkB = spot.b;
+          let bestContrast = -1;
 
-        if (spot.type === 'hueShift') {
-          const angle = (Math.random() > 0.5 ? 1 : -1) * (115 + Math.floor(Math.random() * 55));
-          octx.filter = `hue-rotate(${angle}deg) saturate(135%)`;
-          octx.drawImage(img, 0, 0, w, h);
-        } else if (spot.type === 'mirrorPatch') {
-          octx.translate(cx * 2, 0);
-          octx.scale(-1, 1);
-          octx.drawImage(img, 0, 0, w, h);
-        } else if (spot.type === 'cloneErase') {
-          const offsetX = (cx > w * 0.5 ? -1 : 1) * Math.round(r * 1.15);
-          const offsetY = (cy > h * 0.5 ? -1 : 1) * Math.round(r * 0.45);
-          octx.drawImage(
+          // 주변 평균 밝기 계산
+          let bgSum = 0, cnt = 0;
+          for (let dy = -size; dy <= size; dy += 3) {
+            for (let dx = -size; dx <= size; dx += 3) {
+              const px = Math.min(w - 1, Math.max(0, cx + dx));
+              const py = Math.min(h - 1, Math.max(0, cy + dy));
+              const i = (py * w + px) * 4;
+              bgSum += (pixels[i] + pixels[i + 1] + pixels[i + 2]) / 3;
+              cnt++;
+            }
+          }
+          const avgLum = bgSum / cnt;
+
+          // 배경과 대비가 가장 큰 잉크 픽셀 샘플링
+          for (let dy = -size; dy <= size; dy += 2) {
+            for (let dx = -size; dx <= size; dx += 2) {
+              const px = Math.min(w - 1, Math.max(0, cx + dx));
+              const py = Math.min(h - 1, Math.max(0, cy + dy));
+              const i = (py * w + px) * 4;
+              const lum = (pixels[i] + pixels[i + 1] + pixels[i + 2]) / 3;
+              const c = Math.abs(lum - avgLum);
+              if (c > bestContrast) {
+                bestContrast = c;
+                inkR = pixels[i];
+                inkG = pixels[i + 1];
+                inkB = pixels[i + 2];
+              }
+            }
+          }
+
+          octx.save();
+          octx.strokeStyle = `rgba(${inkR}, ${inkG}, ${inkB}, 0.92)`;
+          octx.fillStyle = `rgba(${inkR}, ${inkG}, ${inkB}, 0.92)`;
+          octx.lineCap = 'round';
+          octx.lineJoin = 'round';
+          octx.lineWidth = Math.max(2.2, size * 0.14);
+
+          const stylePick = Math.floor(Math.random() * 3);
+          const angle = Math.random() * Math.PI * 2;
+          const len = size * 0.72;
+
+          if (stylePick === 0) {
+            // 글자 획 연장 (예: E->F, I->L, 가로/세로 획 추가)
+            octx.beginPath();
+            octx.moveTo(cx - Math.cos(angle) * (len * 0.3), cy - Math.sin(angle) * (len * 0.3));
+            octx.lineTo(cx + Math.cos(angle) * len, cy + Math.sin(angle) * len);
+            octx.stroke();
+          } else if (stylePick === 1) {
+            // 작은 기호/악센트 획 하나 추가 (점 또는 짧은 대시)
+            octx.beginPath();
+            octx.moveTo(cx, cy);
+            octx.lineTo(cx + len * 0.65, cy - len * 0.45);
+            octx.stroke();
+            octx.beginPath();
+            octx.arc(cx + len * 0.85, cy - len * 0.6, Math.max(1.8, size * 0.08), 0, Math.PI * 2);
+            octx.fill();
+          } else {
+            // 곡선 꼬리 획 추가
+            octx.beginPath();
+            octx.moveTo(cx, cy);
+            octx.quadraticCurveTo(cx + len * 0.5, cy + len * 0.5, cx + len, cy - len * 0.1);
+            octx.stroke();
+          }
+          octx.restore();
+
+        } else if (spot.mode === 'selectiveColor') {
+          // 2. 원형 마스크 없이 '특정 색상 계열' 픽셀만 골라서 색조 변경 (사물 자체 색만 바뀜)
+          const box = Math.round(size * 1.45);
+          const x0 = Math.max(0, cx - box);
+          const y0 = Math.max(0, cy - box);
+          const bw = Math.min(w - x0, box * 2);
+          const bh = Math.min(h - y0, box * 2);
+
+          const patch = octx.getImageData(x0, y0, bw, bh);
+          const d = patch.data;
+          const targetR = spot.r, targetG = spot.g, targetB = spot.b;
+
+          for (let py = 0; py < bh; py++) {
+            for (let px = 0; px < bw; px++) {
+              const i = (py * bw + px) * 4;
+              const r = d[i], g = d[i + 1], b = d[i + 2];
+
+              // 목표 색상과의 거리 계산 (비슷한 색상의 사물/글자만 선택)
+              const colorDist = Math.hypot(r - targetR, g - targetG, b - targetB);
+              if (colorDist < 85) {
+                const weight = 1 - colorDist / 85;
+                // 채널 스왑으로 자연스러운 다른 원색으로 변경
+                const newR = b;
+                const newG = r;
+                const newB = g;
+                d[i] = Math.round(r * (1 - weight) + newR * weight);
+                d[i + 1] = Math.round(g * (1 - weight) + newG * weight);
+                d[i + 2] = Math.round(b * (1 - weight) + newB * weight);
+              }
+            }
+          }
+          octx.putImageData(patch, x0, y0);
+
+        } else if (spot.mode === 'seamlessErase') {
+          // 3. 불규칙 다각형 클론으로 작은 글자/장식 감쪽같이 지우기
+          const box = Math.round(size * 0.95);
+          const shiftX = (cx > w * 0.5 ? -1 : 1) * Math.round(box * 1.35);
+          const shiftY = (cy > h * 0.5 ? -1 : 1) * Math.round(box * 0.35);
+
+          const patchCanvas = document.createElement('canvas');
+          patchCanvas.width = box * 2;
+          patchCanvas.height = box * 2;
+          const pctx = patchCanvas.getContext('2d');
+
+          pctx.drawImage(
             img,
-            cx - r + offsetX, cy - r + offsetY, r * 2, r * 2,
-            cx - r, cy - r, r * 2, r * 2
+            cx - box + shiftX, cy - box + shiftY, box * 2, box * 2,
+            0, 0, box * 2, box * 2
           );
-        } else if (spot.type === 'invertContrast') {
-          octx.filter = 'invert(85%) contrast(120%)';
-          octx.drawImage(img, 0, 0, w, h);
+
+          // 가장자리 투명화 (티 안 나게 블렌딩)
+          pctx.globalCompositeOperation = 'destination-in';
+          const grad = pctx.createRadialGradient(box, box, box * 0.35, box, box, box);
+          grad.addColorStop(0, 'rgba(0,0,0,1)');
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+          pctx.fillStyle = grad;
+          pctx.fillRect(0, 0, box * 2, box * 2);
+
+          octx.drawImage(patchCanvas, cx - box, cy - box);
+
+        } else if (spot.mode === 'organicFlip') {
+          // 4. 소품/심볼의 방향만 자연스럽게 좌우 반전
+          const box = Math.round(size * 1.1);
+          const flipCanvas = document.createElement('canvas');
+          flipCanvas.width = box * 2;
+          flipCanvas.height = box * 2;
+          const fctx = flipCanvas.getContext('2d');
+
+          fctx.save();
+          fctx.translate(box * 2, 0);
+          fctx.scale(-1, 1);
+          fctx.drawImage(img, cx - box, cy - box, box * 2, box * 2, 0, 0, box * 2, box * 2);
+          fctx.restore();
+
+          fctx.globalCompositeOperation = 'destination-in';
+          const grad = fctx.createRadialGradient(box, box, box * 0.4, box, box, box);
+          grad.addColorStop(0, 'rgba(0,0,0,1)');
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+          fctx.fillStyle = grad;
+          fctx.fillRect(0, 0, box * 2, box * 2);
+
+          octx.drawImage(flipCanvas, cx - box, cy - box);
         }
-
-        octx.restore();
-
-        const feather = document.createElement('canvas');
-        feather.width = r * 2 + 8;
-        feather.height = r * 2 + 8;
-        const fctx = feather.getContext('2d');
-        const fx = r + 4;
-        const fy = r + 4;
-
-        fctx.drawImage(off, cx - fx, cy - fy, feather.width, feather.height, 0, 0, feather.width, feather.height);
-        fctx.globalCompositeOperation = 'destination-in';
-        const grad = fctx.createRadialGradient(fx, fy, r * 0.55, fx, fy, r);
-        grad.addColorStop(0, 'rgba(0,0,0,1)');
-        grad.addColorStop(1, 'rgba(0,0,0,0)');
-        fctx.fillStyle = grad;
-        fctx.fillRect(0, 0, feather.width, feather.height);
-
-        octx.drawImage(img, cx - fx, cy - fy, feather.width, feather.height, cx - fx, cy - fy, feather.width, feather.height);
-        octx.drawImage(feather, cx - fx, cy - fy);
       });
 
-      return { buffer: off, spots: generated };
+      return { buffer: off, spots: selected };
     }
 
     function switchScreen(id) {
@@ -771,14 +928,14 @@
       spots.forEach((s) => {
         const x = s.nx * w;
         const y = s.ny * h;
-        const r = Math.min(w, h) * (s.nr * 1.15);
+        const r = Math.min(w, h) * 0.065;
 
         if (s.found) {
           [ctxTop, ctxBottom].forEach((ctx) => {
             ctx.save();
             ctx.strokeStyle = '#2ec4b6';
             ctx.lineWidth = 3.5;
-            ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
             ctx.shadowBlur = 6;
             ctx.beginPath();
             ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -786,7 +943,7 @@
             ctx.restore();
           });
         } else if (s.hintPulse > now) {
-          const pulse = 1 + Math.sin(now / 90) * 0.22;
+          const pulse = 1 + Math.sin(now / 90) * 0.25;
           [ctxTop, ctxBottom].forEach((ctx) => {
             ctx.save();
             ctx.strokeStyle = '#f4c430';
@@ -828,11 +985,12 @@
       const nx = (e.clientX - rect.left) / rect.width;
       const ny = (e.clientY - rect.top) / rect.height;
 
+      // 변형 크기는 정교해졌지만 터치 판정 반경은 넉넉하게 유지
       let hit = false;
       for (const spot of spots) {
         if (spot.found) continue;
         const dist = Math.hypot(spot.nx - nx, spot.ny - ny);
-        if (dist <= spot.nr * 1.35) {
+        if (dist <= 0.085) {
           spot.found = true;
           hit = true;
           break;
@@ -865,7 +1023,7 @@
       const img = new Image();
       img.onload = () => {
         originalImg = img;
-        const result = generateDifferencesOnCopy(img);
+        const result = generateNaturalDifferences(img);
         modifiedBuffer = result.buffer;
         spots = result.spots;
         wrongMarks = [];
