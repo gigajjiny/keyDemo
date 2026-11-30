@@ -438,7 +438,7 @@
         <ul class="rule-list">
           <li>• 위아래 포스터를 비교해 <strong>다른 부분 5곳</strong>을 터치하세요.</li>
           <li>• <strong>오답 터치:</strong> +1.5초 페널티 부과</li>
-          <li>• <strong>힌트 사용:</strong> +3.0초 추가 (두 그림이 겹쳐지며 깜빡임)</li>
+          <li>• <strong>힌트 사용:</strong> +3.0초 추가 (아직 못 찾은 부분이 겹쳐지며 깜빡임)</li>
         </ul>
       </div>
 
@@ -531,8 +531,8 @@
     ];
 
     const TOTAL_SPOTS = 5;
-    let baseSharpBuffer = null; // 선명도 보정된 원본 기준 캔버스
-    let modifiedBuffer = null;  // 보정된 원본을 복제해 5곳을 변형한 캔버스
+    let baseSharpBuffer = null;
+    let modifiedBuffer = null;
     let spots = [];
     let wrongMarks = [];
     let startTime = 0;
@@ -600,9 +600,6 @@
       t._timer = setTimeout(() => t.classList.remove('show'), 1400);
     }
 
-    // =========================================================================
-    // 1. 캡처본 화질 개선: 원본 이미지를 선명도/대비 보정해 기준 원본으로 생성
-    // =========================================================================
     function createSharpenedBase(img) {
       const w = img.naturalWidth || img.width;
       const h = img.naturalHeight || img.height;
@@ -612,18 +609,16 @@
       base.height = h;
       const ctx = base.getContext('2d', { willReadFrequently: true });
 
-      // 기본 대비/채도 미세 보정 후 그리기
       ctx.filter = 'contrast(106%) saturate(105%)';
       ctx.drawImage(img, 0, 0, w, h);
       ctx.filter = 'none';
 
-      // 경량 샤프닝(Unsharp Mask) 커널 적용으로 캡처 이미지의 흐릿함 완화
       const imgData = ctx.getImageData(0, 0, w, h);
       const src = imgData.data;
       const out = ctx.createImageData(w, h);
       const dst = out.data;
 
-      const amount = 0.38; // 과도한 노이즈 없이 또렷하게 만드는 강도
+      const amount = 0.38;
       for (let y = 1; y < h - 1; y++) {
         for (let x = 1; x < w - 1; x++) {
           const i = (y * w + x) * 4;
@@ -641,7 +636,6 @@
         }
       }
 
-      // 테두리 1px 복사
       for (let x = 0; x < w; x++) {
         const topI = x * 4;
         const botI = ((h - 1) * w + x) * 4;
@@ -663,12 +657,6 @@
       return base;
     }
 
-    // =========================================================================
-    // 2. 자연스러운 변형만 생성 (모자이크/뭉개짐 배제, 선명화된 원본 기준)
-    // - strokeAdd: 글자나 선의 잉크 색상을 추출해 자연스러운 획/점 연장
-    // - selectiveColor: 특정 사물/글자의 색상 픽셀만 정밀하게 다른 색으로 교체
-    // - organicFlip: 대칭성이 있는 소품/문양만 부드럽게 좌우 반전
-    // =========================================================================
     function generateCleanDifferences(sharpBaseCanvas) {
       const w = sharpBaseCanvas.width;
       const h = sharpBaseCanvas.height;
@@ -785,7 +773,7 @@
           octx.lineWidth = Math.max(2.2, size * 0.14);
 
           const stylePick = Math.floor(Math.random() * 3);
-          const angle = (Math.floor(Math.random() * 8) * Math.PI) / 4; // 45도 단위 직선/대각선으로 글자 획처럼 자연스럽게
+          const angle = (Math.floor(Math.random() * 8) * Math.PI) / 4;
           const len = size * 0.72;
 
           if (stylePick === 0) {
@@ -911,21 +899,37 @@
       ctxBottom.globalAlpha = 1;
       ctxBottom.drawImage(modifiedBuffer, 0, 0, w, h);
 
-      // 힌트 활성화 중이면 두 그림이 서로 페이드되며 교차 깜빡임 (다른 부분만 미세하게 아른거림)
+      // 힌트 활성화 중: 이미 찾은(s.found) 문제는 제외하고, 아직 못 찾은(!s.found) 영역만 겹쳐서 페이드 깜빡임
       const hintBtn = document.getElementById('btn-hint');
       if (hintOverlayUntil > now) {
         hintBtn.disabled = true;
-        const fadeAlpha = (Math.sin(now / 110) + 1) * 0.5; // 0.0 ~ 1.0 부드러운 페이드 왕복
+        const fadeAlpha = (Math.sin(now / 110) + 1) * 0.5;
+        const clipR = Math.min(w, h) * 0.085;
 
-        ctxTop.save();
-        ctxTop.globalAlpha = fadeAlpha;
-        ctxTop.drawImage(modifiedBuffer, 0, 0, w, h);
-        ctxTop.restore();
+        const unfoundSpots = spots.filter((s) => !s.found);
+        if (unfoundSpots.length > 0) {
+          ctxTop.save();
+          ctxTop.beginPath();
+          unfoundSpots.forEach((s) => {
+            ctxTop.moveTo(s.nx * w + clipR, s.ny * h);
+            ctxTop.arc(s.nx * w, s.ny * h, clipR, 0, Math.PI * 2);
+          });
+          ctxTop.clip();
+          ctxTop.globalAlpha = fadeAlpha;
+          ctxTop.drawImage(modifiedBuffer, 0, 0, w, h);
+          ctxTop.restore();
 
-        ctxBottom.save();
-        ctxBottom.globalAlpha = fadeAlpha;
-        ctxBottom.drawImage(baseSharpBuffer, 0, 0, w, h);
-        ctxBottom.restore();
+          ctxBottom.save();
+          ctxBottom.beginPath();
+          unfoundSpots.forEach((s) => {
+            ctxBottom.moveTo(s.nx * w + clipR, s.ny * h);
+            ctxBottom.arc(s.nx * w, s.ny * h, clipR, 0, Math.PI * 2);
+          });
+          ctxBottom.clip();
+          ctxBottom.globalAlpha = fadeAlpha;
+          ctxBottom.drawImage(baseSharpBuffer, 0, 0, w, h);
+          ctxBottom.restore();
+        }
       } else {
         hintBtn.disabled = false;
       }
@@ -1007,16 +1011,13 @@
     canvasTop.addEventListener('pointerdown', handleBoardTap);
     canvasBottom.addEventListener('pointerdown', handleBoardTap);
 
-    // 무조건 8종 중 랜덤 출제
     document.getElementById('btn-start-game').addEventListener('click', () => {
       const chosen = POSTERS[Math.floor(Math.random() * POSTERS.length)];
       currentThemeTitle = chosen.title;
 
       const img = new Image();
       img.onload = () => {
-        // 1. 먼저 원본 이미지를 선명도 보정한 기준 원본으로 저장
         baseSharpBuffer = createSharpenedBase(img);
-        // 2. 선명화된 기준 원본을 복제해 5곳 변형 생성
         const result = generateCleanDifferences(baseSharpBuffer);
         modifiedBuffer = result.buffer;
         spots = result.spots;
@@ -1039,12 +1040,12 @@
       img.src = chosen.src;
     });
 
-    // 힌트 버튼: 두 그림이 겹쳐지며 페이드 인/아웃으로 깜빡임
     document.getElementById('btn-hint').addEventListener('click', () => {
       if (!isPlaying || hintOverlayUntil > performance.now()) return;
+      if (!spots.some((s) => !s.found)) return;
       penaltyMs += 3000;
       hintOverlayUntil = performance.now() + 2600;
-      showToast('힌트 발동! +3.0초 (깜빡이는 부분을 찾으세요)');
+      showToast('힌트 발동! +3.0초 (남은 정답이 깜빡입니다)');
     });
 
     document.getElementById('btn-quit').addEventListener('click', () => {
