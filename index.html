@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>KEY ESCAPE × CHRISTMAS | 틀린그림찾기 이벤트 데모</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;600;700;900&family=Noto+Serif+KR:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at top, #1b2838 0%, #090e17 100%);
+      font-family: 'Noto Sans KR', sans-serif;
+      color: #f8fafc;
+      touch-action: manipulation;
+    }
+
+    .font-title {
+      font-family: 'Black Han Sans', sans-serif;
+      letter-spacing: 0.02em;
+    }
+
+    .snow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.65);
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) translateX(18px);
+      }
+    }
+
+    .poster-frame {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6), inset 0 0 0 1.5px rgba(251, 191, 36, 0.4);
+      background: #0f172a;
+    }
+
+    .shake {
+      animation: shakeAnim 0.35s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes shakeAnim {
+      10%, 90% { transform: translate3d(-2px, 0, 0); }
+      20%, 80% { transform: translate3d(4px, 0, 0); }
+      30%, 50%, 70% { transform: translate3d(-5px, 0, 0); }
+      40%, 60% { transform: translate3d(5px, 0, 0); }
+    }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
+    ::-webkit-scrollbar-thumb { background: rgba(251, 191, 36, 0.45); border-radius: 9999px; }
+  </style>
+</head>
+<body class="flex flex-col justify-between relative">
+
+  <!-- 배경 눈송이 레이어 -->
+  <div id="snowLayer" class="snow-container"></div>
+
+  <!-- 1. 시작 화면 오버레이 -->
+  <div id="startScreen" class="fixed inset-0 z-40 flex flex-col items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md">
+    <div class="w-full max-w-md max-h-[94dvh] overflow-y-auto bg-gradient-to-b from-slate-900 via-slate-900 to-red-950/50 border border-amber-400/40 rounded-3xl p-5 shadow-2xl text-center relative">
+      <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-red-600/25 border border-red-500/40 text-amber-300 text-xs font-bold mb-2.5">
+        <span>🎄 KEY ESCAPE CHRISTMAS EVENT</span>
+      </div>
+
+      <h1 class="font-title text-3xl text-white tracking-wide leading-tight mb-1.5">
+        키이스케이프<br/>
+        <span class="text-amber-400">크리스마스 틀린그림찾기</span>
+      </h1>
+
+      <p class="text-slate-300 text-xs leading-relaxed mb-4">
+        포스터 속 <strong class="text-amber-300">AI가 무작위로 바꾼 5곳</strong>을 찾아<br/>
+        최단 시간 랭킹에 도전하세요!
+      </p>
+
+      <!-- 규칙 요약 -->
+      <div class="bg-slate-950/75 border border-slate-800 rounded-2xl p-3 mb-4 text-left space-y-1.5 text-[11px]">
+        <div class="flex items-center gap-2">
+          <span class="w-5 h-5 rounded-md bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold shrink-0">1</span>
+          <span class="text-slate-200">위(원본)와 아래(변형) 포스터에서 <b>다른 5곳</b>을 터치!</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-5 h-5 rounded-md bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold shrink-0">2</span>
+          <span class="text-slate-200">오답 터치 시 <b class="text-rose-400">+1.5초</b>, 힌트 사용 시 <b class="text-rose-400">+3.0초</b> 페널티</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-5 h-5 rounded-md bg-rose-500/20 text-rose-400 flex items-center justify-center font-bold shrink-0">3</span>
+          <span class="text-slate-200">클리어 후 <b>이름 &amp; 연락처</b>를 등록하면 상위 랭커 경품 지급!</span>
+        </div>
+      </div>
+
+      <!-- 포스터 선택 드롭다운 (시연/확인용) -->
+      <div class="mb-4 text-left">
+        <label class="block text-[11px] text-amber-300/90 font-semibold mb-1 ml-1">출제 포스터 선택 (8종 테마 포스터 내장)</label>
+        <select id="posterSelect" class="w-full bg-slate-900 border border-slate-700 text-slate-100 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-400">
+          <option value="random">🎲 전체 8종 포스터 랜덤 출제 (이벤트 기본)</option>
+          <option value="0">1. 미명도감 : 이어도사나</option>
+          <option value="1">2. 미명도감 : 최초의 어둑시니</option>
+          <option value="2">3. NOT MONKEY PROJECT</option>
+          <option value="3">4. 괴록 (HOO...S THERE?)</option>
+          <option value="4">5. DESSERT PUZZLE PACK</option>
+          <option value="5">6. 투투 어드벤쳐 (써니차일드랜드)</option>
+          <option value="6">7. AYAKO (HOO...S THERE?)</option>
+          <option value="7">8. NOSTALGIA VISTA</option>
+        </select>
+      </div>
+
+      <button id="startGameBtn" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-red-600 via-rose-600 to-amber-500 text-white font-bold text-base shadow-lg shadow-red-900/40 active:scale-[0.98] transition-transform">
+        🎅 게임 시작하기
+      </button>
+
+      <div class="mt-3 flex items-center justify-center">
+        <button id="openLeaderboardFromStart" class="text-xs text-amber-300/90 hover:text-amber-300 underline underline-offset-4">
+          🏆 실시간 랭킹 보드 미리보기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 상단 HUD -->
+  <header class="relative z-10 w-full max-w-md mx-auto px-3 pt-2 pb-1 flex items-center justify-between gap-2 shrink-0">
+    <div class="flex flex-col min-w-0">
+      <div class="flex items-center gap-1.5">
+        <span class="px-2 py-0.5 rounded-md bg-red-600 text-white text-[10px] font-extrabold tracking-tight shrink-0">KEY ESCAPE</span>
+        <span class="text-[11px] font-bold text-amber-300 truncate">X-MAS EVENT</span>
+      </div>
+      <div id="hudTheme" class="text-sm font-extrabold text-white truncate">미명도감 : 이어도사나</div>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <div class="bg-slate-900/90 border border-amber-400/40 rounded-xl px-2.5 py-1 text-right">
+        <div class="text-[9px] text-slate-400 leading-none">TIME</div>
+        <div id="hudTimer" class="font-mono text-sm sm:text-base font-black text-amber-400 leading-tight">00.00s</div>
+      </div>
+
+      <button id="hintBtn" class="px-2 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[11px] font-bold active:scale-95 transition flex flex-col items-center leading-tight">
+        <span>💡힌트</span>
+        <span class="text-[8px] text-amber-200/80">+3.0s</span>
+      </button>
+
+      <button id="homeBtn" class="w-8 h-8 rounded-xl bg-slate-800/90 border border-slate-700 flex items-center justify-center text-xs active:scale-95" title="포스터 변경">
+        ☰
+      </button>
+    </div>
+  </header>
+
+  <!-- 찾은 개수 진행 바 -->
+  <div class="relative z-10 w-full max-w-md mx-auto px-3 pb-1 flex items-center justify-between shrink-0">
+    <div class="flex items-center gap-1.5" id="progressLocks"></div>
+    <div class="text-[11px] text-slate-300 font-semibold">
+      찾은 단서: <span id="foundCountText" class="text-emerald-400 font-extrabold">0</span> / 5
+    </div>
+  </div>
+
+  <!-- 3. 상하 듀얼 포스터 플레이 영역 (1:1 정사각형 포스터 비율 최적화) -->
+  <main id="gameBoard" class="relative z-10 flex-1 w-full max-w-md mx-auto px-3 pb-2.5 flex flex-col items-center justify-center gap-2 min-h-0">
+    <!-- 상단: 원본 포스터 -->
+    <div id="topFrame" class="poster-frame flex-1 w-full min-h-0 flex items-center justify-center relative">
+      <span class="absolute top-1.5 left-2 z-10 px-2 py-0.5 rounded bg-slate-950/80 border border-white/15 text-[9px] font-bold text-slate-200 pointer-events-none">
+        ORIGINAL (원본)
+      </span>
+      <canvas id="canvasTop" class="w-full h-full block cursor-pointer"></canvas>
+    </div>
+
+    <!-- 하단: AI 변형 포스터 -->
+    <div id="bottomFrame" class="poster-frame flex-1 w-full min-h-0 flex items-center justify-center relative">
+      <span class="absolute top-1.5 left-2 z-10 px-2 py-0.5 rounded bg-red-600/90 border border-amber-300/40 text-[9px] font-bold text-white pointer-events-none">
+        DIFFERENT (틀린 곳 5개)
+      </span>
+      <canvas id="canvasBottom" class="w-full h-full block cursor-pointer"></canvas>
+    </div>
+
+    <!-- 페널티 알림 토스트 -->
+    <div id="penaltyToast" class="pointer-events-none fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 opacity-0 transition-opacity duration-200">
+      <div class="px-4 py-2 rounded-2xl bg-rose-600/95 text-white font-extrabold text-sm shadow-xl border border-rose-300/50">
+        ❌ 오답! +1.5초
+      </div>
+    </div>
+  </main>
+
+  <!-- 4. 라운드 클리어 & 랭킹 등록 모달 -->
+  <div id="resultModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+    <div class="w-full max-w-md max-h-[92dvh] overflow-y-auto bg-slate-900 border border-amber-400/50 rounded-3xl p-5 shadow-2xl">
+      <div class="text-center mb-4">
+        <div class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold mb-1.5">
+          🎉 ESCAPE SUCCESS!
+        </div>
+        <h2 class="font-title text-2xl text-white">5곳을 모두 찾았습니다!</h2>
+        <p id="resultPosterLabel" class="text-xs text-slate-400 mt-0.5">미명도감 : 이어도사나</p>
+
+        <div class="mt-3 py-3 px-4 rounded-2xl bg-gradient-to-r from-red-950/70 via-slate-950 to-emerald-950/70 border border-amber-400/30">
+          <div class="text-[11px] text-amber-200/80 font-semibold">최종 클리어 기록</div>
+          <div id="finalTimeDisplay" class="font-mono text-3xl font-black text-amber-400 mt-0.5">16.84초</div>
+        </div>
+      </div>
+
+      <form id="rankForm" class="space-y-3 bg-slate-950/70 border border-slate-800 rounded-2xl p-4 mb-4">
+        <div class="text-xs font-bold text-amber-300 flex items-center justify-between">
+          <span>🏆 이벤트 랭킹 등록</span>
+          <span class="text-[10px] text-slate-400 font-normal">상위 랭커 선물 증정</span>
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-slate-300 mb-1">이름 / 닉네임 (랭킹 공개용)</label>
+          <input type="text" id="playerNameInput" maxlength="10" required placeholder="예: 김키이"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-slate-300 mb-1">전화번호 (관리자 경품 안내용 · 비공개)</label>
+          <input type="tel" id="playerPhoneInput" maxlength="13" required placeholder="010-1234-5678"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+        </div>
+
+        <label class="flex items-start gap-2 text-[11px] text-slate-400 cursor-pointer pt-1">
+          <input type="checkbox" id="privacyAgree" required class="mt-0.5 accent-amber-400 rounded" />
+          <span>경품 지급 안내를 위한 연락처 수집에 동의합니다. (공개 랭킹판에는 이름만 표시되며 이벤트 종료 후 즉시 파기됩니다)</span>
+        </label>
+
+        <button type="submit" id="submitRankBtn" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition active:scale-[0.98]">
+          기록 등록하고 랭킹 확인하기
+        </button>
+      </form>
+
+      <div class="flex gap-2">
+        <button id="playAgainBtn" class="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm transition active:scale-[0.98]">
+          🔄 다른 포스터 도전
+        </button>
+        <button id="viewRankFromResultBtn" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-sm transition">
+          🏆 랭킹
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 랭킹 보드 모달 (손님 화면 vs 스태프 전화번호 확인 모드) -->
+  <div id="leaderboardModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md">
+    <div class="w-full max-w-md max-h-[88dvh] flex flex-col bg-slate-900 border border-amber-400/40 rounded-3xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3 shrink-0">
+        <div>
+          <h3 class="font-title text-xl text-amber-400">🎄 실시간 TOP 랭킹</h3>
+          <p class="text-[11px] text-slate-400">일반 손님에게는 이름과 기록만 공개됩니다.</p>
+        </div>
+        <button id="closeLeaderboardBtn" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center text-sm font-bold">✕</button>
+      </div>
+
+      <!-- 관리자 연락처 확인 데모 토글 -->
+      <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 mb-3 shrink-0">
+        <span class="text-[11px] text-slate-300 font-semibold">🔐 관리자 전용: 전화번호 확인</span>
+        <button id="toggleAdminBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 text-amber-300 text-[11px] font-bold border border-amber-400/30">
+          OFF (손님 화면)
+        </button>
+      </div>
+
+      <div id="rankListContainer" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+
+      <button id="restartFromRankBtn" class="mt-4 w-full py-3 rounded-xl bg-gradient-to-r from-red-600 to-amber-500 text-white font-bold text-sm shrink-0">
+        🎮 새 게임 플레이하기
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * KEY ESCAPE × CHRISTMAS 틀린그림찾기 (8종 실제 포스터 내장 데모 프로토타입)
+     *
+     * [규칙 1] 원본 보존 아키텍처:
+     *   - 8종의 포스터는 초기화 시 읽기 전용 오프스크린 버퍼(ORIGINAL_BUFFERS)에 1회 생성됨.
+     *   - 매 판 시작 시 ORIGINAL_BUFFERS[id]를 복제(clone)한 사본(MODIFIED_BUFFER)에만
+     *     무작위 5개 영역의 변형(색조 반전, 좌우 반전, 오브제 제거/패치, 형태 변형)을 적용.
+     *   - 따라서 몇 판을 반복해도 원본 버퍼는 절대 수정되지 않음.
+     *
+     * [규칙 2] 적정 난이도 밸런싱:
+     *   - 각 포스터마다 너무 작거나 눈이 아픈 미세 텍스트를 제외하고,
+     *     명확하게 식별 가능한 핵심 일러스트/심볼 10곳의 후보 좌표를 사전 정의.
+     *   - 매 판 10곳 중 5곳을 무작위 추첨하여 출제.
+     * ============================================================================
+     */
+
+    const POSTER_SIZE = 600; // 1:1 정사각형 고해상도 논리 캔버스 크기
+
+    // Web Audio API 효과음
+    class SoundFX {
+      constructor() { this.ctx = null; }
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      }
+      playFound(combo = 1) {
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        const freq = 523.25 * Math.pow(1.12, combo - 1);
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.5, now + 0.16);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.26);
+      }
+      playWrong() {
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.linearRampToValueAtTime(105, now + 0.18);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.21);
+      }
+      playClear() {
+        this.init();
+        if (!this.ctx) return;
+        [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+          const now = this.ctx.currentTime + idx * 0.09;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          osc.start(now); osc.stop(now + 0.38);
+        });
+      }
+    }
+    const sfx = new SoundFX();
+
+    // ============================================================================
+    // 8종 포스터 데이터 & 균형 잡힌 10개 후보 스팟(난이도 조절 완료)
+    // ============================================================================
+    const POSTER_CATALOG = [
+      {
+        id: 0,
+        title: '미명도감 : 이어도사나',
+        // 각 스팟: { x, y, r, mode: 'hue' | 'flip' | 'patch' | 'invert', patchColor }
+        spots: [
+          { x: 115, y: 120, r: 44, mode: 'hue', hue: 140 },       // 좌측 상단 연잎 색상
+          { x: 515, y: 110, r: 42, mode: 'hue', hue: 180 },       // 우측 상단 연잎 색상
+          { x: 355, y: 195, r: 44, mode: 'hue', hue: 190 },       // 나무 줄기 붉은 매듭 색
+          { x: 348, y: 278, r: 34, mode: 'patch', patchColor: '#4a3222' }, // 밧줄 거북이 부적 제거
+          { x: 110, y: 280, r: 38, mode: 'flip' },                // 좌측 중단 작은 붉은 물고기 반전
+          { x: 515, y: 215, r: 42, mode: 'hue', hue: 110 },       // 우측 중단 쌍둥이 물고기 색
+          { x: 155, y: 420, r: 54, mode: 'hue', hue: 210 },       // 좌측 하단 큰 금붕어 색
+          { x: 445, y: 375, r: 48, mode: 'flip' },                // 우측 하단 큰 금붕어 좌우 반전
+          { x: 225, y: 485, r: 40, mode: 'hue', hue: 130 },       // 하단 노란 천 조각 색
+          { x: 540, y: 470, r: 42, mode: 'patch', patchColor: '#25313c' }  // 우측 바위 위 해초 제거
+        ],
+        drawOriginal: drawPoster1_Ieodosana
+      },
+      {
+        id: 1,
+        title: '미명도감 : 최초의 어둑시니',
+        spots: [
+          { x: 85, y: 155, r: 40, mode: 'patch', patchColor: '#d9cfc1' },  // 좌측 상단 나무 십자가 제거
+          { x: 105, y: 72, r: 36, mode: 'hue', hue: 120 },        // 상단 금줄 붉은 고추 색
+          { x: 465, y: 175, r: 44, mode: 'hue', hue: 200 },       // 우측 상단 묵주 십자가 색
+          { x: 135, y: 245, r: 44, mode: 'hue', hue: 150 },       // 좌측 복숭아 열매 색
+          { x: 300, y: 235, r: 44, mode: 'hue', hue: 180 },       // 중앙 깨진 백자 항아리 색
+          { x: 245, y: 365, r: 38, mode: 'flip' },                // 서랍 속 작은 불상 좌우 반전
+          { x: 330, y: 375, r: 38, mode: 'hue', hue: 140 },       // 서랍 속 성경책 십자가 색
+          { x: 435, y: 445, r: 46, mode: 'hue', hue: 190 },       // 우측 하단 백산방역 분무기 색
+          { x: 225, y: 535, r: 44, mode: 'flip' },                // 하단 책상 위 백산 클립보드 반전
+          { x: 540, y: 340, r: 42, mode: 'hue', hue: 110 }        // 우측 커튼 매듭 색
+        ],
+        drawOriginal: drawPoster2_Eoduksini
+      },
+      {
+        id: 2,
+        title: 'NOT MONKEY PROJECT',
+        spots: [
+          { x: 265, y: 62, r: 44, mode: 'invert' },               // 상단 타이틀 KEY 글자 반전
+          { x: 185, y: 165, r: 36, mode: 'patch', patchColor: '#e5e7eb' }, // 원숭이 머리 위 머리카락 제거
+          { x: 105, y: 325, r: 48, mode: 'flip' },                // 좌측 종이 상자 좌우 반전
+          { x: 325, y: 355, r: 36, mode: 'patch', patchColor: '#e5e7eb' }, // 원숭이 엉덩이 옆 반짝이 제거
+          { x: 445, y: 105, r: 46, mode: 'flip' },                // 패널1 뇌를 든 원숭이 반전
+          { x: 425, y: 235, r: 46, mode: 'invert' },              // 패널2 집게 열쇠 반전
+          { x: 525, y: 235, r: 42, mode: 'flip' },                // 패널2 잠수함 창문 원숭이 반전
+          { x: 445, y: 365, r: 48, mode: 'invert' },              // 패널3 뇌 업그레이드 얼굴 반전
+          { x: 180, y: 505, r: 42, mode: 'flip' },                // 하단 인벤토리 열쇠/자물쇠 반전
+          { x: 445, y: 545, r: 44, mode: 'invert' }               // 우측 하단 지구본 아이콘 반전
+        ],
+        drawOriginal: drawPoster3_NotMonkey
+      },
+      {
+        id: 3,
+        title: '괴록 (HOO...S THERE?)',
+        spots: [
+          { x: 92, y: 92, r: 38, mode: 'hue', hue: 140 },         // 좌측 상단 SC 로고 색
+          { x: 255, y: 115, r: 42, mode: 'hue', hue: 180 },       // 상단 인형 얼굴 장식 색
+          { x: 505, y: 115, r: 44, mode: 'hue', hue: 120 },       // 우측 상단 붉은 간판 색
+          { x: 300, y: 215, r: 52, mode: 'hue', hue: 190 },       // 중앙 상단 붉은 붓글씨 '怪' 색
+          { x: 465, y: 265, r: 46, mode: 'flip' },                // 우측 TV 속 치치 캐릭터 반전
+          { x: 135, y: 395, r: 52, mode: 'hue', hue: 160 },       // 좌측 하단 광대 얼굴 색
+          { x: 135, y: 310, r: 42, mode: 'hue', hue: 210 },       // 좌측 SUNNY CHILD 간판 색
+          { x: 300, y: 375, r: 50, mode: 'hue', hue: 150 },       // 중앙 하단 붉은 붓글씨 '录' 색
+          { x: 235, y: 435, r: 36, mode: 'patch', patchColor: '#1f191a' }, // 중앙 하단 작은 카메라 인형 제거
+          { x: 505, y: 485, r: 42, mode: 'hue', hue: 130 }        // 우측 하단 집 모양 표지판 색
+        ],
+        drawOriginal: drawPoster4_Gwoerok
+      },
+      {
+        id: 4,
+        title: 'DESSERT PUZZLE PACK',
+        spots: [
+          { x: 525, y: 72, r: 40, mode: 'hue', hue: 150 },        // 우측 상단 PACK 배지 색
+          { x: 105, y: 335, r: 54, mode: 'hue', hue: 170 },       // 좌측 '맛있는 문제!' 말풍선 색
+          { x: 195, y: 275, r: 34, mode: 'patch', patchColor: '#eef8ff' }, // 좌측 상단 눈꽃 결정 제거
+          { x: 295, y: 355, r: 44, mode: 'flip' },                // 패키지 위 아이스크림 과자 스틱 반전
+          { x: 310, y: 335, r: 32, mode: 'hue', hue: 180 },       // 아이스크림 위 체리 색
+          { x: 375, y: 365, r: 38, mode: 'hue', hue: 140 },       // 패키지 안 파란 말풍선 색
+          { x: 475, y: 435, r: 50, mode: 'hue', hue: 190 },       // 우측 '디저트 퍼즐' 말풍선 색
+          { x: 480, y: 535, r: 48, mode: 'flip' },                // 우측 하단 'Yummy~!' 말풍선 반전
+          { x: 155, y: 530, r: 52, mode: 'hue', hue: 160 },       // 좌측 하단 'あま〜い!' 글자 색
+          { x: 550, y: 475, r: 34, mode: 'patch', patchColor: '#bde4f7' }  // 우측 하단 눈꽃 결정 제거
+        ],
+        drawOriginal: drawPoster5_Dessert
+      },
+      {
+        id: 5,
+        title: '투투 어드벤쳐 (써니차일드랜드)',
+        spots: [
+          { x: 185, y: 175, r: 52, mode: 'hue', hue: 170 },       // 거대 토끼 투투 얼굴 색
+          { x: 115, y: 215, r: 46, mode: 'hue', hue: 140 },       // 좌측 분홍 리본 배너 색
+          { x: 475, y: 165, r: 48, mode: 'hue', hue: 200 },       // 우측 초록 배너 '인기 캐릭터 투투' 색
+          { x: 365, y: 235, r: 40, mode: 'hue', hue: 130 },       // 중앙 민트색 풍선 색
+          { x: 405, y: 255, r: 36, mode: 'patch', patchColor: '#9ca3af' }, // 중앙 노란 풍선 제거
+          { x: 245, y: 345, r: 46, mode: 'flip' },                // 롤러코스터 탑승 토끼 반전
+          { x: 105, y: 385, r: 42, mode: 'hue', hue: 160 },       // 좌측 하단 해바라기 얼굴 색
+          { x: 465, y: 335, r: 48, mode: 'flip' },                // 우측 가족 인물 표정/방향 반전
+          { x: 300, y: 465, r: 54, mode: 'hue', hue: 180 },       // 하단 황금 리본 배너 색
+          { x: 485, y: 465, r: 46, mode: 'flip' }                 // 우측 하단 원형 투투 사진 반전
+        ],
+        drawOriginal: drawPoster6_Tutu
+      },
+      {
+        id: 6,
+        title: 'AYAKO (HOO...S THERE?)',
+        spots: [
+          { x: 148, y: 88, r: 36, mode: 'patch', patchColor: '#e5dec9' },  // 좌측 상단 나비 실루엣 제거
+          { x: 452, y: 88, r: 36, mode: 'flip' },                 // 우측 상단 나비 실루엣 반전
+          { x: 110, y: 215, r: 42, mode: 'flip' },                // 좌측 히라가나 'あやこ' 반전
+          { x: 110, y: 410, r: 44, mode: 'flip' },                // 좌측 하단 백합 꽃 반전
+          { x: 235, y: 175, r: 38, mode: 'patch', patchColor: '#171717' }, // 중앙 상단 흰 나비 제거
+          { x: 205, y: 305, r: 46, mode: 'flip' },                // 중앙 기모노 여인 실루엣 반전
+          { x: 455, y: 170, r: 48, mode: 'flip' },                // 우측 상단 전통 꽃신 반전
+          { x: 455, y: 365, r: 54, mode: 'flip' },                // 우측 하단 우물과 두레박 반전
+          { x: 265, y: 430, r: 48, mode: 'flip' },                // 중앙 하단 큰 파도 그림 반전
+          { x: 472, y: 510, r: 34, mode: 'hue', hue: 180 }        // 하단 붉은 도장 '運' 색
+        ],
+        drawOriginal: drawPoster7_Ayako
+      },
+      {
+        id: 7,
+        title: 'NOSTALGIA VISTA',
+        spots: [
+          { x: 525, y: 42, r: 40, mode: 'hue', hue: 160 },        // 우측 상단 KEYESCAPE STATION 로고 색
+          { x: 325, y: 205, r: 38, mode: 'flip' },                // 그래픽카드 상단 반원 심볼 반전
+          { x: 295, y: 320, r: 46, mode: 'invert' },              // 그래픽카드 중앙 라벨 반전
+          { x: 275, y: 385, r: 42, mode: 'flip' },                // 카드 하단 EMMA 서명 반전
+          { x: 75, y: 415, r: 48, mode: 'flip' },                 // 좌측 하단 회장님 원형 초상화 반전
+          { x: 300, y: 485, r: 52, mode: 'hue', hue: 180 },       // 하단 붉은 영문 문구 색
+          { x: 115, y: 572, r: 44, mode: 'hue', hue: 140 },       // 최하단 좌측 홀로그램 배너 색
+          { x: 455, y: 345, r: 44, mode: 'patch', patchColor: '#e2e8f0' }, // 우측 구름 그림자 영역 패치
+          { x: 145, y: 255, r: 42, mode: 'patch', patchColor: '#cbd5e1' }, // 좌측 구름 봉우리 패치
+          { x: 410, y: 245, r: 38, mode: 'invert' }               // 카드 우측 모서리 베벨 반전
+        ],
+        drawOriginal: drawPoster8_Nostalgia
+      }
+    ];
+
+    // ============================================================================
+    // 8종 실제 포스터 충실 재현 드로잉 함수들 (1회 생성 후 ORIGINAL_BUFFERS에 동결 저장)
+    // ============================================================================
+
+    // 공통 고풍스러운 목재/붉은 축제 액자 테두리 헬퍼
+    function drawOrnateRedBorder(ctx) {
+      ctx.fillStyle = '#991b1b';
+      ctx.fillRect(0, 0, 600, 600);
+      ctx.strokeStyle = '#fef3c7';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(28, 28, 544, 544);
+      ctx.strokeRect(36, 36, 528, 528);
+      // 톱니 레이스 장식
+      ctx.fillStyle = '#fde68a';
+      for (let i = 36; i <= 564; i += 16) {
+        ctx.beginPath(); ctx.moveTo(i, 28); ctx.lineTo(i + 8, 12); ctx.lineTo(i + 16, 28); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(i, 572); ctx.lineTo(i + 8, 588); ctx.lineTo(i + 16, 572); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(28, i); ctx.lineTo(12, i + 8); ctx.lineTo(28, i + 16); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(572, i); ctx.lineTo(588, i + 8); ctx.lineTo(572, i + 16); ctx.fill();
+      }
+    }
+
+    function drawWoodenFrame(ctx) {
+      ctx.strokeStyle = '#3e2212';
+      ctx.lineWidth = 18;
+      ctx.strokeRect(9, 9, 582, 582);
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(18, 18, 564, 564);
+      // 4모서리 문양
+      [[24, 24], [576, 24], [24, 576], [576, 576]].forEach(([cx, cy]) => {
+        ctx.fillStyle = '#92400e';
+        ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; ctx.stroke();
+      });
+    }
+
+    // [포스터 1] 미명도감 : 이어도사나
+    function drawPoster1_Ieodosana(ctx) {
+      // 심해 그라데이션
+      const bg = ctx.createLinearGradient(0, 0, 0, 600);
+      bg.addColorStop(0, '#040914');
+      bg.addColorStop(0.28, '#1d4ed8');
+      bg.addColorStop(0.55, '#0f172a');
+      bg.addColorStop(1, '#020617');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 600, 600);
+
+      // 수면 물결 띠
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.moveTo(18, 125);
+      ctx.bezierCurveTo(180, 165, 420, 95, 582, 135);
+      ctx.lineTo(582, 170);
+      ctx.bezierCurveTo(420, 130, 180, 195, 18, 155);
+      ctx.closePath();
+      ctx.fill();
+
+      // 좌/우 상단 연잎
+      ctx.fillStyle = '#0d9488';
+      ctx.beginPath(); ctx.ellipse(115, 115, 65, 22, -0.15, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#14b8a6';
+      ctx.beginPath(); ctx.ellipse(515, 110, 58, 20, 0.1, 0, Math.PI * 2); ctx.fill();
+
+      // 중앙 고목 나무 줄기 & 뿌리
+      ctx.fillStyle = '#5c3a21';
+      ctx.beginPath();
+      ctx.moveTo(235, 18); ctx.lineTo(365, 18);
+      ctx.lineTo(385, 240); ctx.lineTo(490, 420);
+      ctx.lineTo(110, 420); ctx.lineTo(220, 240);
+      ctx.closePath();
+      ctx.fill();
+
+      // 나무 줄기 붉은/노란/흰 천 리본 매듭
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(225, 175, 155, 32);
+      ctx.beginPath(); ctx.arc(360, 192, 22, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#eab308';
+      ctx.fillRect(222, 195, 145, 18);
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.moveTo(225, 205); ctx.quadraticCurveTo(130, 245, 25, 225);
+      ctx.lineTo(25, 248); ctx.quadraticCurveTo(135, 265, 235, 218);
+      ctx.fill();
+
+      // 밧줄 & 작은 거북이 부적
+      ctx.strokeStyle = '#92400e';
+      ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.moveTo(220, 232); ctx.quadraticCurveTo(300, 255, 382, 230); ctx.stroke();
+      // 거북이 부적
+      ctx.fillStyle = '#b45309';
+      ctx.beginPath(); ctx.ellipse(348, 278, 11, 14, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(348, 261, 5, 0, Math.PI * 2); ctx.fill();
+
+      // 좌측 중단 작은 물고기 & 우측 중단 쌍둥이 물고기
+      drawGoldfish(ctx, 110, 280, 0.55, false);
+      drawGoldfish(ctx, 515, 215, 0.5, true);
+
+      // 하단 노란 천 & 바위 & 해초
+      ctx.fillStyle = '#ca8a04';
+      ctx.beginPath(); ctx.moveTo(210, 445); ctx.lineTo(395, 385); ctx.lineTo(425, 420); ctx.lineTo(240, 495); ctx.fill();
+
+      // 어두운 바위들
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.moveTo(18, 430); ctx.lineTo(190, 460); ctx.lineTo(260, 582); ctx.lineTo(18, 582); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(582, 360); ctx.lineTo(410, 430); ctx.lineTo(340, 582); ctx.lineTo(582, 582); ctx.fill();
+
+      // 우측 바위 해초
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath(); ctx.moveTo(540, 495); ctx.quadraticCurveTo(525, 450, 535, 430); ctx.quadraticCurveTo(550, 460, 548, 495); ctx.fill();
+
+      // 좌측 하단 & 우측 하단 메인 대형 금붕어
+      drawGoldfish(ctx, 155, 420, 1.0, false);
+      drawGoldfish(ctx, 445, 375, 0.9, true);
+
+      // 중앙 타이틀 텍스트
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.font = 'bold 28px "Noto Serif KR", serif';
+      ctx.fillText('未 命 圖 鑑', 300, 340);
+      ctx.font = '900 38px "Noto Serif KR", serif';
+      ctx.fillText('이어도사나', 300, 386);
+      ctx.font = '14px serif';
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText('The Sea Remembers Them', 300, 412);
+
+      drawWoodenFrame(ctx);
+    }
+
+    function drawGoldfish(ctx, x, y, scale, flip) {
+      ctx.save();
+      ctx.translate(x, y);
+      if (flip) ctx.scale(-1, 1);
+      ctx.scale(scale, scale);
+      // 꼬리지느러미 (흰색+붉은색)
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath(); ctx.moveTo(20, -10); ctx.quadraticCurveTo(65, -55, 55, -15); ctx.quadraticCurveTo(75, 5, 35, 15); ctx.fill();
+      // 몸통
+      ctx.fillStyle = '#f43f5e';
+      ctx.beginPath(); ctx.ellipse(0, 15, 28, 42, -0.35, 0, Math.PI * 2); ctx.fill();
+      // 눈
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.arc(-12, 36, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(-13, 35, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    // [포스터 2] 미명도감 : 최초의 어둑시니
+    function drawPoster2_Eoduksini(ctx) {
+      const bg = ctx.createLinearGradient(0, 0, 0, 600);
+      bg.addColorStop(0, '#0f766e');
+      bg.addColorStop(0.22, '#e7dcc8');
+      bg.addColorStop(1, '#d6c7b2');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 600, 600);
+
+      // 바닥 녹색 장판 & 우측 분홍 커튼
+      ctx.fillStyle = '#4d7c6f';
+      ctx.fillRect(280, 480, 302, 102);
+      ctx.fillStyle = '#e5b8b7';
+      ctx.fillRect(495, 20, 87, 510);
+
+      // 상단 금줄 & 고추/한지
+      ctx.strokeStyle = '#65a30d';
+      ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(20, 60); ctx.quadraticCurveTo(150, 95, 240, 20); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(365, 20); ctx.quadraticCurveTo(460, 85, 580, 55); ctx.stroke();
+
+      // 고추
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath(); ctx.ellipse(105, 76, 5, 18, -0.1, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(565, 75, 5, 18, -0.2, 0, Math.PI * 2); ctx.fill();
+
+      // 좌측 나무 십자가
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(78, 110, 14, 78);
+      ctx.fillRect(56, 132, 58, 14);
+
+      // 우측 묵주 2줄
+      [445, 475].forEach((rx, idx) => {
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(rx, 55); ctx.lineTo(rx, 165 + idx * 25); ctx.stroke();
+        ctx.fillStyle = '#eab308';
+        ctx.fillRect(rx - 3, 165 + idx * 25, 6, 26);
+        ctx.fillRect(rx - 10, 172 + idx * 25, 20, 5);
+      });
+
+      // 좌측 복숭아 화분 나무
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(152, 210, 10, 275);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(118, 480, 76, 40);
+      // 잎 & 복숭아 열매
+      ctx.fillStyle = '#15803d';
+      [[135, 225], [175, 215], [125, 295], [170, 345], [140, 415]].forEach(([lx, ly]) => {
+        ctx.beginPath(); ctx.ellipse(lx, ly, 24, 10, 0.3, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.fillStyle = '#fda4af';
+      [[135, 242], [115, 305], [142, 372], [142, 425]].forEach(([px, py]) => {
+        ctx.beginPath(); ctx.arc(px, py, 14, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // 중앙 붉은 서랍장
+      ctx.fillStyle = '#d96b66';
+      ctx.fillRect(212, 295, 176, 235);
+      ctx.strokeStyle = '#451a03';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(212, 295, 176, 235);
+      // 열린 서랍 속 불상 & 성경책
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(216, 345, 168, 48);
+      // 불상
+      ctx.fillStyle = '#94a3b8';
+      ctx.beginPath(); ctx.arc(255, 355, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(238, 366, 34, 26);
+      // 성경책
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(298, 354, 58, 38);
+      ctx.fillStyle = '#eab308';
+      ctx.fillRect(324, 360, 6, 28);
+      ctx.fillRect(312, 368, 30, 6);
+
+      // 서랍장 위 깨진 백자 항아리
+      ctx.fillStyle = '#ccfbf1';
+      ctx.beginPath(); ctx.arc(300, 255, 42, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath(); ctx.moveTo(282, 285); ctx.lineTo(300, 262); ctx.lineTo(322, 285); ctx.fill();
+
+      // 우측 하단 '백산방역' 분무기
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(402, 395, 66, 125);
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3; ctx.strokeRect(402, 395, 66, 125);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 13px "Noto Sans KR", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('백산방역', 435, 465);
+
+      // 좌측 하단 책상 & '백산' 클립보드
+      ctx.fillStyle = '#5c3a21';
+      ctx.fillRect(18, 505, 315, 77);
+      ctx.save();
+      ctx.translate(225, 535);
+      ctx.rotate(0.25);
+      ctx.fillStyle = '#d6c7b2';
+      ctx.fillRect(-52, -36, 104, 72);
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillText('백산', 0, 5);
+      ctx.restore();
+
+      // 상단 타이틀
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#5c3a21';
+      ctx.font = 'bold 26px "Noto Serif KR", serif';
+      ctx.fillText('未 命 圖 鑑', 300, 92);
+      ctx.font = '900 32px "Noto Serif KR", serif';
+      ctx.fillText('최초의 어둑시니', 300, 134);
+      ctx.font = '13px serif';
+      ctx.fillText('The First Eoduksini', 300, 158);
+
+      drawWoodenFrame(ctx);
+    }
+
+    // [포스터 3] NOT MONKEY PROJECT
+    function drawPoster3_NotMonkey(ctx) {
+      ctx.fillStyle = '#e5e7eb';
+      ctx.fillRect(0, 0, 600, 600);
+
+      // 구겨진 종이 질감 라인
+      ctx.strokeStyle = 'rgba(0,0,0,0.06)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, 290); ctx.lineTo(600, 305); ctx.moveTo(300, 0); ctx.lineTo(295, 600); ctx.stroke();
+
+      // 좌측 상단 타이틀
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#111827';
+      ctx.font = '400 36px sans-serif';
+      ctx.fillText('NOT MON', 28, 65);
+      ctx.font = '900 38px sans-serif';
+      ctx.fillText('KEY', 212, 65);
+      ctx.fillText('PROJECT', 28, 105);
+      ctx.font = '13px sans-serif';
+      ctx.fillText('A mission to save humanity or nothing', 30, 128);
+
+      // 좌측 생각하는 원숭이 & 상자
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 3;
+      // 빈 종이 상자
+      ctx.strokeRect(52, 315, 92, 48);
+      ctx.beginPath(); ctx.moveTo(52, 315); ctx.lineTo(75, 292); ctx.lineTo(158, 292); ctx.lineTo(144, 315); ctx.stroke();
+      ctx.font = 'bold 14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('IN MY BRAIN', 98, 265);
+      ctx.font = '13px sans-serif';
+      ctx.fillText('( nothing )', 98, 385);
+
+      // 웅크린 원숭이 윤곽
+      ctx.beginPath(); ctx.arc(195, 215, 52, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(235, 325, 58, 72, -0.2, 0, Math.PI * 2); ctx.stroke();
+      // 머리카락 2가닥
+      ctx.beginPath(); ctx.moveTo(175, 165); ctx.lineTo(168, 148); ctx.moveTo(190, 163); ctx.lineTo(192, 145); ctx.stroke();
+      // 반짝이 별
+      ctx.fillText('✧', 325, 355);
+
+      // 우측 3개 만화 패널
+      [
+        { y: 55, title: '1  FIND AND RESOLVE PUZZLES' },
+        { y: 185, title: '2  COLLECT & DELIVER' },
+        { y: 315, title: '3  BRAIN UPGRADE' }
+      ].forEach((p, i) => {
+        ctx.textAlign = 'left';
+        ctx.font = 'bold 13px sans-serif';
+        ctx.fillText(p.title, 358, p.y - 6);
+        ctx.strokeRect(358, p.y, 210, 95);
+        if (i === 0) {
+          ctx.beginPath(); ctx.arc(415, p.y + 52, 24, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(465, p.y + 42, 18, 0, Math.PI * 2); ctx.stroke();
+        } else if (i === 1) {
+          ctx.strokeRect(395, p.y + 38, 55, 16);
+          ctx.beginPath(); ctx.arc(522, p.y + 50, 26, 0, Math.PI * 2); ctx.stroke();
+        } else {
+          ctx.beginPath(); ctx.arc(445, p.y + 68, 32, Math.PI, 0); ctx.stroke();
+        }
+      });
+
+      // 하단 인벤토리 바
+      ctx.strokeRect(30, 450, 310, 118);
+      const items = ['HAMMER', 'SCREWDRIVER', 'KEY', 'LOCK', 'PROTEIN'];
+      items.forEach((label, idx) => {
+        const ix = 62 + idx * 60;
+        ctx.strokeRect(ix - 12, 478, 24, 34);
+        ctx.font = 'bold 8px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, ix, 532);
+      });
+
+      // 우측 하단 지구본 & KEYESCAPE LOGIN 로고
+      ctx.beginPath(); ctx.ellipse(445, 545, 32, 18, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#111827';
+      ctx.fillRect(495, 532, 74, 32);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 18px sans-serif';
+      ctx.fillText('LOGIN', 532, 555);
+      ctx.fillStyle = '#111827';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.fillText('KEYESCAPE', 532, 528);
+    }
+
+    // [포스터 4] 괴록 (HOO...S THERE?)
+    function drawPoster4_Gwoerok(ctx) {
+      drawOrnateRedBorder(ctx);
+      ctx.fillStyle = '#181214';
+      ctx.fillRect(42, 42, 516, 516);
+
+      // SC SUNNY CHILD 로고
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(65, 68, 48, 36);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 20px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('SC', 89, 93);
+
+      // 상단 놀이기구 구조물 & 인형 장식
+      ctx.strokeStyle = '#52525b';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(145, 115, 290, 68);
+      ctx.fillStyle = '#eab308';
+      ctx.beginPath(); ctx.arc(255, 108, 22, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#3b82f6';
+      ctx.beginPath(); ctx.arc(325, 102, 22, 0, Math.PI * 2); ctx.fill();
+
+      // 우측 상단 붉은 원형 간판
+      ctx.fillStyle = '#7f1d1d';
+      ctx.beginPath(); ctx.arc(505, 115, 48, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 28px serif';
+      ctx.fillText('服', 505, 122);
+
+      // 우측 TV 모니터 (QIQI)
+      ctx.fillStyle = '#27272a';
+      ctx.fillRect(410, 215, 112, 92);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(420, 225, 92, 68);
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath(); ctx.arc(475, 260, 18, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1e3a8a';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText('QIQI', 442, 245);
+
+      // 좌측 하단 SUNNY CHILD 광대 간판
+      ctx.fillStyle = '#1e3a8a';
+      ctx.fillRect(72, 275, 126, 265);
+      ctx.fillStyle = '#ca8a04';
+      ctx.fillRect(80, 283, 110, 248);
+      ctx.fillStyle = '#dc2626';
+      ctx.font = '900 18px sans-serif';
+      ctx.fillText('SUNNY', 135, 308);
+      ctx.fillText('CHILD', 135, 326);
+      // 광대 얼굴
+      ctx.fillStyle = '#fef9c3';
+      ctx.beginPath(); ctx.arc(135, 395, 28, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath(); ctx.arc(135, 398, 7, 0, Math.PI * 2); ctx.fill();
+
+      // 중앙 하단 작은 인형 & 우측 하단 집 표지판
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(212, 415, 46, 46);
+      ctx.fillStyle = '#d6c7b2';
+      ctx.beginPath(); ctx.moveTo(465, 480); ctx.lineTo(505, 450); ctx.lineTo(545, 480); ctx.lineTo(545, 535); ctx.lineTo(465, 535); ctx.fill();
+
+      // 중앙 대형 붉은 붓글씨 '怪 录'
+      ctx.fillStyle = '#be123c';
+      ctx.font = '900 138px "Noto Serif KR", serif';
+      ctx.fillText('怪', 300, 260);
+      ctx.fillText('录', 300, 410);
+
+      // 하단 문구
+      ctx.fillStyle = '#e5e7eb';
+      ctx.font = 'bold 14px serif';
+      ctx.fillText('HOO...S THERE?', 300, 468);
+      ctx.font = '16px sans-serif';
+      ctx.fillText('Sunny Child makes your child happy.', 300, 495);
+    }
+
+    // [포스터 5] DESSERT PUZZLE PACK
+    function drawPoster5_Dessert(ctx) {
+      const bg = ctx.createLinearGradient(0, 0, 0, 600);
+      bg.addColorStop(0, '#f8fafc');
+      bg.addColorStop(0.5, '#e0f2fe');
+      bg.addColorStop(1, '#7dd3fc');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 600, 600);
+
+      // 상단 메인 타이틀
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#1e293b';
+      ctx.font = 'bold 17px "Noto Sans KR", sans-serif';
+      ctx.fillText('키이스케이프의 첫 키트형 퍼즐 게임', 300, 48);
+
+      ctx.fillStyle = '#dc2626';
+      ctx.font = '900 56px "Black Han Sans", sans-serif';
+      ctx.fillText('DESSERT PUZZLE', 300, 115);
+      ctx.font = '900 50px sans-serif';
+      ctx.fillText('デザートパズル', 300, 175);
+
+      // PACK 배지
+      ctx.save();
+      ctx.translate(525, 72);
+      ctx.rotate(-0.2);
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '900 24px sans-serif';
+      ctx.fillText('PACK', 0, 0);
+      ctx.restore();
+
+      // 눈꽃 결정 장식
+      ctx.fillStyle = '#3b82f6';
+      ctx.font = '32px sans-serif';
+      ctx.fillText('❄', 195, 285);
+      ctx.fillText('❄', 550, 485);
+
+      // 중앙 기울어진 퍼즐 패키지 박스
+      ctx.save();
+      ctx.translate(300, 415);
+      ctx.rotate(0.15);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-115, -155, 230, 310);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(-115, -25, 230, 180);
+      ctx.fillStyle = '#dc2626';
+      ctx.font = '900 22px sans-serif';
+      ctx.fillText('DESSERT PUZZLE', 0, -105);
+      // 파르페 컵 & 아이스크림
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath(); ctx.arc(0, -15, 32, 0, Math.PI * 2); ctx.fill();
+      // 과자 스틱
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(-35, -58, 10, 35);
+      // 체리
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath(); ctx.arc(8, -54, 9, 0, Math.PI * 2); ctx.fill();
+      // 파란 말풍선
+      ctx.fillStyle = '#0284c7';
+      ctx.beginPath(); ctx.arc(68, -42, 26, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // 좌측 '맛있는 문제!' 구름 말풍선
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath(); ctx.arc(105, 335, 68, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 24px "Noto Sans KR", sans-serif';
+      ctx.fillText('맛있는', 105, 328);
+      ctx.fillText('문제!', 105, 360);
+
+      // 우측 '디저트 퍼즐' 구름 말풍선
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(475, 435, 50, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#dc2626';
+      ctx.font = '900 20px "Noto Sans KR", sans-serif';
+      ctx.fillText('디저트', 475, 430);
+      ctx.fillText('퍼즐', 475, 454);
+
+      // 좌측 하단 'あま〜い!' & 우측 하단 'Yummy~!'
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '900 34px sans-serif';
+      ctx.fillText('あま〜い!', 155, 540);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.ellipse(480, 535, 72, 28, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1e293b';
+      ctx.font = 'bold 22px sans-serif';
+      ctx.fillText('Yummy~!', 480, 543);
+    }
+
+    // [포스터 6] 투투 어드벤쳐
+    function drawPoster6_Tutu(ctx) {
+      drawOrnateRedBorder(ctx);
+      ctx.fillStyle = '#93c5fd';
+      ctx.fillRect(42, 42, 516, 516);
+
+      // 놀이공원 배경 (관람차 & 롤러코스터)
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(115, 155, 72, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(180, 260); ctx.quadraticCurveTo(300, 120, 410, 260); ctx.stroke();
+
+      // 상단 타이틀
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#dc2626';
+      ctx.font = '900 26px "Noto Sans KR", sans-serif';
+      ctx.fillText('써니차일드랜드 환타지아', 285, 108);
+
+      // 우측 녹색 배너 '인기 캐릭터 투투'
+      ctx.fillStyle = '#16a34a';
+      ctx.fillRect(405, 145, 138, 32);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 14px "Noto Sans KR", sans-serif';
+      ctx.fillText('인기 캐릭터 투투', 474, 166);
+
+      // 중앙 풍선 2개
+      ctx.fillStyle = '#5eead4';
+      ctx.beginPath(); ctx.arc(365, 235, 24, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.arc(405, 255, 18, 0, Math.PI * 2); ctx.fill();
+
+      // 좌측 거대 토끼 투투
+      ctx.fillStyle = '#b45309';
+      ctx.beginPath(); ctx.ellipse(155, 125, 14, 48, -0.3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(195, 118, 14, 48, 0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(185, 175, 48, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(175, 295, 58, 78, 0, 0, Math.PI * 2); ctx.fill();
+      // 토끼 눈
+      ctx.fillStyle = '#111827';
+      ctx.beginPath(); ctx.arc(172, 165, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(198, 165, 7, 0, Math.PI * 2); ctx.fill();
+
+      // 좌측 분홍 리본 배너
+      ctx.fillStyle = '#f472b6';
+      ctx.fillRect(62, 198, 108, 28);
+      ctx.fillStyle = '#1e293b';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText('투투와 함께 모험을!', 116, 216);
+
+      // 중앙 롤러코스터 탑승 미니 토끼
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(195, 325, 95, 55);
+      ctx.fillStyle = '#b45309';
+      ctx.beginPath(); ctx.arc(245, 315, 20, 0, Math.PI * 2); ctx.fill();
+
+      // 좌측 하단 해바라기
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.arc(105, 385, 32, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ca8a04';
+      ctx.beginPath(); ctx.arc(105, 385, 18, 0, Math.PI * 2); ctx.fill();
+
+      // 우측 하단 가족 실루엣
+      [[445, 285], [505, 275], [375, 335], [475, 345]].forEach(([fx, fy]) => {
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath(); ctx.arc(fx, fy, 20, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(fx - 22, fy + 20, 44, 65);
+      });
+
+      // 하단 황금 배너 '투투 어드벤쳐'
+      ctx.fillStyle = '#eab308';
+      ctx.fillRect(115, 425, 310, 78);
+      ctx.fillStyle = '#1d4ed8';
+      ctx.font = '900 34px "Black Han Sans", sans-serif';
+      ctx.fillText('투투', 185, 476);
+      ctx.fillStyle = '#dc2626';
+      ctx.fillText('어드벤쳐', 310, 476);
+
+      // 우측 하단 원형 뱃지
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath(); ctx.arc(485, 465, 46, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#b45309';
+      ctx.beginPath(); ctx.arc(485, 460, 22, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // [포스터 7] AYAKO
+    function drawPoster7_Ayako(ctx) {
+      drawOrnateRedBorder(ctx);
+      ctx.fillStyle = '#e5dec9';
+      ctx.fillRect(42, 42, 516, 516);
+
+      // 상단 배너 AYAKO
+      ctx.fillStyle = '#171717';
+      ctx.fillRect(190, 58, 220, 44);
+      ctx.fillStyle = '#e5dec9';
+      ctx.font = '900 32px serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('A Y A K O', 300, 92);
+      ctx.strokeStyle = '#171717';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(190, 102, 220, 18);
+      ctx.fillStyle = '#171717';
+      ctx.font = 'bold 12px serif';
+      ctx.fillText('HOO...S THERE?', 300, 116);
+
+      // 좌우 나비 실루엣
+      [148, 452].forEach((bx) => {
+        ctx.beginPath();
+        ctx.ellipse(bx - 10, 92, 14, 8, -0.4, 0, Math.PI * 2);
+        ctx.ellipse(bx + 10, 92, 14, 8, 0.4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 흑백 목판화 패널 그리드
+      ctx.fillStyle = '#171717';
+      ctx.fillRect(60, 128, 95, 355);  // 좌측 세로 패널
+      ctx.fillRect(165, 128, 112, 240); // 중앙 좌 패널
+      ctx.fillRect(286, 128, 76, 240);  // 중앙 우 꽃 패널
+      ctx.fillRect(372, 128, 168, 86);  // 우측 상단 꽃신 패널
+      ctx.fillRect(372, 224, 168, 259); // 우측 하단 우물 패널
+      ctx.fillRect(165, 378, 197, 105); // 중앙 하단 파도 패널
+
+      // 좌측 패널 히라가나 & 꽃
+      ctx.fillStyle = '#e5dec9';
+      ctx.font = 'bold 28px serif';
+      ctx.fillText('あ', 110, 195);
+      ctx.fillText('や', 110, 232);
+      ctx.fillText('こ', 110, 268);
+      ctx.beginPath(); ctx.ellipse(110, 385, 22, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(108, 390, 4, 85);
+
+      // 중앙 패널 나비 & 기모노 여인
+      ctx.beginPath(); ctx.ellipse(235, 175, 24, 12, -0.3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(205, 265, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(205, 315, 24, 38, 0, 0, Math.PI * 2); ctx.fill();
+
+      // 우측 상단 꽃신 한 켤레
+      ctx.beginPath(); ctx.ellipse(455, 170, 42, 16, -0.1, 0, Math.PI * 2); ctx.fill();
+
+      // 우측 하단 우물
+      ctx.fillRect(410, 275, 92, 16);
+      ctx.fillRect(425, 290, 8, 95);
+      ctx.fillRect(480, 290, 8, 95);
+      ctx.fillRect(418, 385, 76, 65);
+
+      // 중앙 하단 큰 파도
+      ctx.beginPath();
+      ctx.moveTo(170, 475);
+      ctx.quadraticCurveTo(235, 385, 285, 435);
+      ctx.quadraticCurveTo(320, 465, 355, 425);
+      ctx.lineTo(355, 478);
+      ctx.fill();
+
+      // 하단 운세 표 & 붉은 도장 '運'
+      ctx.strokeStyle = '#171717';
+      ctx.strokeRect(115, 492, 370, 48);
+      ctx.strokeStyle = '#dc2626';
+      ctx.beginPath(); ctx.arc(472, 510, 16, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#dc2626';
+      ctx.font = 'bold 18px serif';
+      ctx.fillText('運', 472, 516);
+    }
+
+    // [포스터 8] NOSTALGIA VISTA
+    function drawPoster8_Nostalgia(ctx) {
+      const bg = ctx.createLinearGradient(0, 0, 0, 600);
+      bg.addColorStop(0, '#1e3a8a');
+      bg.addColorStop(0.55, '#3b82f6');
+      bg.addColorStop(0.65, '#f1f5f9');
+      bg.addColorStop(1, '#e2e8f0');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 600, 600);
+
+      // 우측 상단 KEYESCAPE STATION 빨간 뱃지
+      ctx.fillStyle = '#991b1b';
+      ctx.beginPath(); ctx.ellipse(525, 42, 45, 20, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 8px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('KEYESCAPE STATION', 525, 44);
+
+      // 상단 대형 타이틀 NOSTALGIA VISTA
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 54px sans-serif';
+      ctx.fillText('NOSTALGIA VISTA', 300, 102);
+
+      // 하얀 구름 뭉게뭉게
+      ctx.fillStyle = '#f8fafc';
+      [[120, 340, 85], [240, 310, 95], [380, 320, 95], [490, 355, 80]].forEach(([cx, cy, cr]) => {
+        ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // 중앙 기울어진 은색 그래픽카드 하드웨어
+      ctx.save();
+      ctx.translate(300, 315);
+      ctx.rotate(0.14);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(-105, -135, 210, 270);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(-98, -128, 196, 256);
+      // 카드 상단 반원 엠블럼
+      ctx.fillStyle = '#64748b';
+      ctx.beginPath(); ctx.arc(0, -85, 24, Math.PI, 0); ctx.fill();
+      // 하단 흰색 라벨 스티커
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2;
+      ctx.fillRect(-78, -25, 156, 130);
+      ctx.strokeRect(-78, -25, 156, 130);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText('NOSTALGIA VISTA', 0, -6);
+      ctx.font = 'italic 20px serif';
+      ctx.fillText('EMMA', 0, 75);
+      ctx.restore();
+
+      // 좌측 하단 회장님 원형 사진
+      ctx.fillStyle = '#60a5fa';
+      ctx.beginPath(); ctx.arc(75, 415, 48, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath(); ctx.arc(75, 445, 32, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#fed7aa';
+      ctx.beginPath(); ctx.arc(75, 405, 20, 0, Math.PI * 2); ctx.fill();
+
+      // 하단 붉은 슬로건
+      ctx.fillStyle = '#991b1b';
+      ctx.font = 'bold 26px serif';
+      ctx.fillText('“ Nostalgia is better than reality! ”', 315, 495);
+
+      // 최하단 좌측 홀로그램 바
+      ctx.fillStyle = '#1e3a8a';
+      ctx.fillRect(28, 558, 145, 24);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText('NOSTALGIA VISTA', 100, 574);
+    }
+
+    // ============================================================================
+    // [규칙 1] 원본 이미지 버퍼 사전 생성 (읽기 전용 - 절대 수정되지 않음)
+    // ============================================================================
+    const ORIGINAL_BUFFERS = new Map();
+
+    function initOriginalBuffers() {
+      POSTER_CATALOG.forEach((poster) => {
+        const offCanvas = document.createElement('canvas');
+        offCanvas.width = POSTER_SIZE;
+        offCanvas.height = POSTER_SIZE;
+        const offCtx = offCanvas.getContext('2d');
+        poster.drawOriginal(offCtx);
+        ORIGINAL_BUFFERS.set(poster.id, offCanvas);
+      });
+    }
+
+    // 사본 캔버스에만 5개의 변형(틀린 부분)을 생성하는 비파괴 엔진
+    function createModifiedPosterCanvas(originalCanvas, chosenSpots) {
+      const modCanvas = document.createElement('canvas');
+      modCanvas.width = POSTER_SIZE;
+      modCanvas.height = POSTER_SIZE;
+      const modCtx = modCanvas.getContext('2d');
+
+      // 1단계: 원본 이미지 전체를 사본에 복제 (원본 버퍼는 손대지 않음)
+      modCtx.drawImage(originalCanvas, 0, 0);
+
+      // 2단계: 선택된 5개 영역만 국소 변형 적용
+      chosenSpots.forEach((spot) => {
+        const { x, y, r, mode, hue, patchColor } = spot;
+        const box = r * 1.65;
+        const sx = Math.max(0, Math.floor(x - box / 2));
+        const sy = Math.max(0, Math.floor(y - box / 2));
+        const sw = Math.min(POSTER_SIZE - sx, Math.floor(box));
+        const sh = Math.min(POSTER_SIZE - sy, Math.floor(box));
+
+        modCtx.save();
+        // 원형 클리핑으로 경계선이 부자연스럽게 각지지 않도록 처리
+        modCtx.beginPath();
+        modCtx.arc(x, y, r * 0.85, 0, Math.PI * 2);
+        modCtx.clip();
+
+        if (mode === 'patch') {
+          // 주변 배경색으로 자연스럽게 덮어 오브제 삭제 효과
+          modCtx.fillStyle = patchColor || '#1e293b';
+          modCtx.fillRect(sx, sy, sw, sh);
+        } else if (mode === 'flip') {
+          // 해당 영역만 좌우 반전
+          modCtx.translate(x * 2, 0);
+          modCtx.scale(-1, 1);
+          modCtx.drawImage(originalCanvas, sx, sy, sw, sh, sx, sy, sw, sh);
+        } else if (mode === 'hue') {
+          // 해당 영역만 색상(Hue) 회전
+          modCtx.filter = `hue-rotate(${hue || 150}deg) saturate(1.35)`;
+          modCtx.drawImage(originalCanvas, sx, sy, sw, sh, sx, sy, sw, sh);
+        } else if (mode === 'invert') {
+          // 흑백/명암 반전
+          modCtx.filter = 'invert(0.88)';
+          modCtx.drawImage(originalCanvas, sx, sy, sw, sh, sx, sy, sw, sh);
+        }
+
+        modCtx.restore();
+      });
+
+      return modCanvas;
+    }
+
+    // ============================================================================
+    // 게임 상태 & 메인 루프
+    // ============================================================================
+    const state = {
+      isPlaying: false,
+      currentPoster: POSTER_CATALOG[0],
+      activeOriginalCanvas: null,
+      activeModifiedCanvas: null,
+      differences: [], // { x, y, r, found, hintUntil }
+      startTime: 0,
+      penaltySeconds: 0,
+      elapsedSeconds: 0,
+      rafId: null,
+      adminView: false,
+      rankings: [
+        { name: '탈출왕산타', phone: '010-8282-1225', time: 11.42, poster: '미명도감 : 이어도사나' },
+        { name: '루돌프코', phone: '010-4910-7731', time: 14.85, poster: 'NOT MONKEY PROJECT' },
+        { name: '방탈출커플', phone: '010-3321-9084', time: 17.60, poster: 'DESSERT PUZZLE PACK' },
+        { name: '메리크리스', phone: '010-5519-2041', time: 20.95, poster: 'AYAKO (HOO...S THERE?)' }
+      ]
+    };
+
+    const canvasTop = document.getElementById('canvasTop');
+    const canvasBottom = document.getElementById('canvasBottom');
+    const ctxTop = canvasTop.getContext('2d');
+    const ctxBottom = canvasBottom.getContext('2d');
+
+    function resizeCanvases() {
+      [canvasTop, canvasBottom].forEach((canvas) => {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      });
+      renderCanvases();
+    }
+
+    function getFitMetrics(canvas) {
+      const scale = Math.min(canvas.width / POSTER_SIZE, canvas.height / POSTER_SIZE);
+      const offsetX = (canvas.width - POSTER_SIZE * scale) / 2;
+      const offsetY = (canvas.height - POSTER_SIZE * scale) / 2;
+      return { scale, offsetX, offsetY };
+    }
+
+    function renderCanvases() {
+      if (!state.activeOriginalCanvas || !state.activeModifiedCanvas) return;
+      const now = performance.now();
+
+      [
+        { canvas: canvasTop, ctx: ctxTop, source: state.activeOriginalCanvas },
+        { canvas: canvasBottom, ctx: ctxBottom, source: state.activeModifiedCanvas }
+      ].forEach(({ canvas, ctx, source }) => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const { scale, offsetX, offsetY } = getFitMetrics(canvas);
+
+        ctx.save();
+        ctx.translate(offsetX, offsetY);
+        ctx.scale(scale, scale);
+
+        // 포스터 이미지 렌더링
+        ctx.drawImage(source, 0, 0, POSTER_SIZE, POSTER_SIZE);
+
+        // 찾은 정답 링 & 힌트 펄스 표시
+        state.differences.forEach((diff) => {
+          if (diff.found) {
+            ctx.save();
+            ctx.strokeStyle = '#22c55e';
+            ctx.lineWidth = 7;
+            ctx.shadowColor = '#4ade80';
+            ctx.shadowBlur = 14;
+            ctx.beginPath();
+            ctx.arc(diff.x, diff.y, diff.r * 0.9, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.fillStyle = '#16a34a';
+            ctx.beginPath();
+            ctx.arc(diff.x + diff.r * 0.65, diff.y - diff.r * 0.65, 14, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 16px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('✓', diff.x + diff.r * 0.65, diff.y - diff.r * 0.65);
+            ctx.restore();
+          } else if (diff.hintUntil > now) {
+            const pulse = 0.5 + 0.5 * Math.sin(now * 0.015);
+            ctx.save();
+            ctx.strokeStyle = `rgba(251, 191, 36, ${0.45 + pulse * 0.55})`;
+            ctx.lineWidth = 7;
+            ctx.setLineDash([9, 6]);
+            ctx.beginPath();
+            ctx.arc(diff.x, diff.y, diff.r + 6 + pulse * 7, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        });
+
+        ctx.restore();
+      });
+    }
+
+    function handleCanvasTap(e, canvas, frameEl) {
+      if (!state.isPlaying) return;
+      e.preventDefault();
+
+      const rect = canvas.getBoundingClientRect();
+      const dpr = canvas.width / rect.width;
+      const canvasX = (e.clientX - rect.left) * dpr;
+      const canvasY = (e.clientY - rect.top) * dpr;
+
+      const { scale, offsetX, offsetY } = getFitMetrics(canvas);
+      const logicalX = (canvasX - offsetX) / scale;
+      const logicalY = (canvasY - offsetY) / scale;
+
+      if (logicalX < 0 || logicalX > POSTER_SIZE || logicalY < 0 || logicalY > POSTER_SIZE) return;
+
+      const hitPadding = 16; // 모바일 손가락 터치 오차 보정
+      let hitDiff = null;
+
+      for (const diff of state.differences) {
+        if (diff.found) continue;
+        if (Math.hypot(logicalX - diff.x, logicalY - diff.y) <= diff.r + hitPadding) {
+          hitDiff = diff;
+          break;
+        }
+      }
+
+      if (hitDiff) {
+        hitDiff.found = true;
+        const foundCount = state.differences.filter((d) => d.found).length;
+        sfx.playFound(foundCount);
+        updateProgressUI();
+        renderCanvases();
+
+        if (foundCount === 5) finishRound();
+      } else {
+        const alreadyFound = state.differences.some(
+          (d) => d.found && Math.hypot(logicalX - d.x, logicalY - d.y) <= d.r + hitPadding
+        );
+        if (!alreadyFound) triggerWrongPenalty(frameEl);
+      }
+    }
+
+    let toastTimeout = null;
+    function triggerWrongPenalty(frameEl) {
+      sfx.playWrong();
+      state.penaltySeconds += 1.5;
+
+      frameEl.classList.remove('shake');
+      void frameEl.offsetWidth;
+      frameEl.classList.add('shake');
+
+      const toast = document.getElementById('penaltyToast');
+      toast.firstElementChild.textContent = '❌ 오답! +1.5초';
+      toast.style.opacity = '1';
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => { toast.style.opacity = '0'; }, 650);
+    }
+
+    function updateProgressUI() {
+      const foundCount = state.differences.filter((d) => d.found).length;
+      document.getElementById('foundCountText').textContent = foundCount;
+
+      const lockContainer = document.getElementById('progressLocks');
+      lockContainer.innerHTML = '';
+      for (let i = 0; i < 5; i++) {
+        const unlocked = i < foundCount;
+        const badge = document.createElement('span');
+        badge.className = `w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold transition-all ${
+          unlocked
+            ? 'bg-emerald-500 text-slate-950 scale-105 shadow-md shadow-emerald-500/40'
+            : 'bg-slate-800/90 text-slate-500 border border-slate-700'
+        }`;
+        badge.textContent = unlocked ? '🔓' : '🔒';
+        lockContainer.appendChild(badge);
+      }
+    }
+
+    function gameLoop(now) {
+      if (!state.isPlaying) return;
+      state.elapsedSeconds = (now - state.startTime) / 1000 + state.penaltySeconds;
+      document.getElementById('hudTimer').textContent = `${state.elapsedSeconds.toFixed(2)}s`;
+
+      if (state.differences.some((d) => !d.found && d.hintUntil > now)) {
+        renderCanvases();
+      }
+      state.rafId = requestAnimationFrame(gameLoop);
+    }
+
+    function startNewRound() {
+      const selectVal = document.getElementById('posterSelect').value;
+      if (selectVal === 'random') {
+        const pool = POSTER_CATALOG.filter((p) => p.id !== state.currentPoster.id);
+        state.currentPoster = pool[Math.floor(Math.random() * pool.length)];
+      } else {
+        state.currentPoster = POSTER_CATALOG[Number(selectVal)] || POSTER_CATALOG[0];
+      }
+
+      document.getElementById('hudTheme').textContent = state.currentPoster.title;
+
+      // 10개 후보 스팟 중 무작위 5개 추첨
+      const shuffled = [...state.currentPoster.spots].sort(() => Math.random() - 0.5);
+      const picked5 = shuffled.slice(0, 5);
+
+      // 원본 버퍼는 참조만 하고, 사본 캔버스에만 변형 적용
+      state.activeOriginalCanvas = ORIGINAL_BUFFERS.get(state.currentPoster.id);
+      state.activeModifiedCanvas = createModifiedPosterCanvas(state.activeOriginalCanvas, picked5);
+
+      state.differences = picked5.map((spot) => ({
+        ...spot,
+        found: false,
+        hintUntil: 0
+      }));
+
+      updateProgressUI();
+      state.penaltySeconds = 0;
+      state.elapsedSeconds = 0;
+      state.startTime = performance.now();
+      state.isPlaying = true;
+
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('resultModal').classList.add('hidden');
+      document.getElementById('leaderboardModal').classList.add('hidden');
+
+      resizeCanvases();
+      cancelAnimationFrame(state.rafId);
+      state.rafId = requestAnimationFrame(gameLoop);
+    }
+
+    function finishRound() {
+      state.isPlaying = false;
+      cancelAnimationFrame(state.rafId);
+      sfx.playClear();
+
+      document.getElementById('finalTimeDisplay').textContent = `${state.elapsedSeconds.toFixed(2)}초`;
+      document.getElementById('resultPosterLabel').textContent = state.currentPoster.title;
+
+      setTimeout(() => {
+        document.getElementById('resultModal').classList.remove('hidden');
+      }, 350);
+    }
+
+    // 랭킹 & 전화번호 보호 로직
+    function maskPhone(phone) {
+      const digits = phone.replace(/\D/g, '');
+      if (digits.length === 11) return `${digits.slice(0, 3)}-****-${digits.slice(7)}`;
+      return '010-****-****';
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function renderLeaderboard() {
+      const container = document.getElementById('rankListContainer');
+      const sorted = [...state.rankings].sort((a, b) => a.time - b.time);
+
+      container.innerHTML = sorted
+        .map((item, idx) => {
+          const rank = idx + 1;
+          const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `${rank}위`;
+          const phoneHTML = state.adminView
+            ? `<span class="text-rose-300 font-mono font-bold">${escapeHTML(item.phone)}</span>`
+            : `<span class="text-slate-500 font-mono">${maskPhone(item.phone)}</span>`;
+
+          return `
+            <div class="flex items-center justify-between bg-slate-950/80 border ${
+              rank <= 3 ? 'border-amber-400/40' : 'border-slate-800'
+            } rounded-2xl px-3.5 py-2.5">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-8 text-center font-extrabold text-sm ${rank <= 3 ? 'text-amber-400' : 'text-slate-400'}">${medal}</span>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-white truncate">${escapeHTML(item.name)}</div>
+                  <div class="text-[10px] text-slate-400 truncate">${escapeHTML(item.poster)} · ${phoneHTML}</div>
+                </div>
+              </div>
+              <div class="font-mono text-sm font-black text-emerald-400 shrink-0 ml-2">${item.time.toFixed(2)}s</div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // 이벤트 바인딩
+    window.addEventListener('resize', resizeCanvases);
+    canvasTop.addEventListener('pointerdown', (e) => handleCanvasTap(e, canvasTop, document.getElementById('topFrame')));
+    canvasBottom.addEventListener('pointerdown', (e) => handleCanvasTap(e, canvasBottom, document.getElementById('bottomFrame')));
+
+    document.getElementById('startGameBtn').addEventListener('click', () => {
+      sfx.init();
+      startNewRound();
+    });
+
+    document.getElementById('homeBtn').addEventListener('click', () => {
+      state.isPlaying = false;
+      cancelAnimationFrame(state.rafId);
+      document.getElementById('startScreen').classList.remove('hidden');
+    });
+
+    document.getElementById('hintBtn').addEventListener('click', () => {
+      if (!state.isPlaying) return;
+      const unfound = state.differences.find((d) => !d.found);
+      if (!unfound) return;
+
+      state.penaltySeconds += 3.0;
+      unfound.hintUntil = performance.now() + 2500;
+      renderCanvases();
+
+      const toast = document.getElementById('penaltyToast');
+      toast.firstElementChild.textContent = '💡 힌트 사용! +3.0초';
+      toast.style.opacity = '1';
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => { toast.style.opacity = '0'; }, 750);
+    });
+
+    document.getElementById('playerPhoneInput').addEventListener('input', (e) => {
+      let val = e.target.value.replace(/\D/g, '');
+      if (val.length > 3 && val.length <= 7) val = `${val.slice(0, 3)}-${val.slice(3)}`;
+      else if (val.length > 7) val = `${val.slice(0, 3)}-${val.slice(3, 7)}-${val.slice(7, 11)}`;
+      e.target.value = val;
+    });
+
+    document.getElementById('rankForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('playerNameInput').value.trim();
+      const phone = document.getElementById('playerPhoneInput').value.trim();
+      if (!name || !phone) return;
+
+      const existingIdx = state.rankings.findIndex((r) => r.phone === phone);
+      const record = {
+        name,
+        phone,
+        time: Number(state.elapsedSeconds.toFixed(2)),
+        poster: state.currentPoster.title
+      };
+
+      if (existingIdx >= 0) {
+        if (record.time < state.rankings[existingIdx].time) state.rankings[existingIdx] = record;
+      } else {
+        state.rankings.push(record);
+      }
+
+      document.getElementById('resultModal').classList.add('hidden');
+      renderLeaderboard();
+      document.getElementById('leaderboardModal').classList.remove('hidden');
+    });
+
+    document.getElementById('toggleAdminBtn').addEventListener('click', (e) => {
+      state.adminView = !state.adminView;
+      e.currentTarget.textContent = state.adminView ? 'ON (전체 번호 표시)' : 'OFF (손님 화면)';
+      e.currentTarget.classList.toggle('bg-rose-600', state.adminView);
+      e.currentTarget.classList.toggle('text-white', state.adminView);
+      renderLeaderboard();
+    });
+
+    document.getElementById('playAgainBtn').addEventListener('click', startNewRound);
+    document.getElementById('restartFromRankBtn').addEventListener('click', startNewRound);
+
+    document.getElementById('openLeaderboardFromStart').addEventListener('click', () => {
+      renderLeaderboard();
+      document.getElementById('leaderboardModal').classList.remove('hidden');
+    });
+
+    document.getElementById('viewRankFromResultBtn').addEventListener('click', () => {
+      renderLeaderboard();
+      document.getElementById('leaderboardModal').classList.remove('hidden');
+    });
+
+    document.getElementById('closeLeaderboardBtn').addEventListener('click', () => {
+      document.getElementById('leaderboardModal').classList.add('hidden');
+    });
+
+    function initSnowflakes() {
+      const container = document.getElementById('snowLayer');
+      for (let i = 0; i < 22; i++) {
+        const flake = document.createElement('div');
+        flake.className = 'snowflake';
+        const size = Math.random() * 4 + 2;
+        flake.style.width = `${size}px`;
+        flake.style.height = `${size}px`;
+        flake.style.left = `${Math.random() * 100}vw`;
+        flake.style.animationDuration = `${Math.random() * 6 + 5}s`;
+        flake.style.animationDelay = `${Math.random() * 5}s`;
+        container.appendChild(flake);
+      }
+    }
+
+    window.addEventListener('load', () => {
+      initOriginalBuffers();
+      initSnowflakes();
+      updateProgressUI();
+    });
+  </script>
+</body>
+</html>
