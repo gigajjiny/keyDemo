@@ -3,19 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>KEYESCAPE 크리스마스 틀린그림찾기</title>
+  <title>KEYESCAPE 크리스마스 빌리지</title>
   <style>
     :root {
-      --bg-dark: #0b1913;
-      --bg-card: #13281f;
-      --bg-card-soft: #1a3529;
+      --bg-night: #08131a;
+      --bg-sky-mid: #102633;
+      --bg-card: #122720;
+      --bg-card-soft: #1a382e;
       --accent-red: #d62828;
-      --accent-red-dark: #a61c1c;
+      --accent-red-dark: #9e1b1b;
       --accent-gold: #f4c430;
       --accent-green: #2ec4b6;
       --text-main: #f8f9fa;
       --text-muted: #b7c9c0;
-      --border-gold: rgba(244, 196, 48, 0.35);
+      --border-gold: rgba(244, 196, 48, 0.38);
     }
 
     * {
@@ -30,7 +31,7 @@
       width: 100%;
       height: 100dvh;
       overflow: hidden;
-      background: radial-gradient(circle at top, #173628 0%, var(--bg-dark) 75%);
+      background: linear-gradient(180deg, var(--bg-night) 0%, var(--bg-sky-mid) 55%, #163026 100%);
       color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
       touch-action: manipulation;
@@ -66,29 +67,52 @@
       display: flex;
     }
 
-    .header-banner {
+    /* 공통 상단 바 */
+    .sub-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn-back {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* =========================================
+       1. 크리스마스 빌리지 메인 화면
+       ========================================= */
+    .village-header {
       text-align: center;
-      padding: 14px 8px 10px;
+      padding: 8px 4px 6px;
+      flex-shrink: 0;
     }
 
     .badge-xmas {
       display: inline-block;
-      background: rgba(214, 40, 40, 0.25);
-      border: 1px solid rgba(244, 196, 48, 0.5);
+      background: rgba(214, 40, 40, 0.28);
+      border: 1px solid rgba(244, 196, 48, 0.55);
       color: var(--accent-gold);
       font-size: 11px;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 4px 11px;
       border-radius: 999px;
       letter-spacing: 0.5px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .title-main {
-      font-size: 24px;
+      font-size: 23px;
       font-weight: 800;
       letter-spacing: -0.5px;
-      line-height: 1.25;
     }
 
     .title-main span {
@@ -96,17 +120,240 @@
     }
 
     .subtitle {
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--text-muted);
-      margin-top: 6px;
+      margin-top: 4px;
     }
 
+    /* 마을 일러스트 맵 */
+    .village-map {
+      position: relative;
+      flex: 1;
+      margin-top: 10px;
+      border-radius: 20px;
+      border: 1.5px solid var(--border-gold);
+      background: linear-gradient(180deg, #0b1c26 0%, #163647 52%, #e8f1f5 52.5%, #cfe0e8 100%);
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px;
+    }
+
+    /* 달과 별 장식 */
+    .moon {
+      position: absolute;
+      top: 18px;
+      right: 24px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fffbe6, #f4c430);
+      box-shadow: 0 0 24px rgba(244, 196, 48, 0.65);
+      pointer-events: none;
+    }
+
+    /* 눈 덮인 언덕 레이어 */
+    .snow-hill-back {
+      position: absolute;
+      bottom: 36%;
+      left: -10%;
+      width: 120%;
+      height: 22%;
+      background: #dce8ee;
+      border-radius: 50% 50% 0 0;
+      pointer-events: none;
+    }
+
+    .snow-hill-front {
+      position: absolute;
+      bottom: 0;
+      left: -10%;
+      width: 120%;
+      height: 44%;
+      background: linear-gradient(180deg, #f4f9fc 0%, #d4e4ed 100%);
+      border-radius: 45% 55% 0 0;
+      pointer-events: none;
+    }
+
+    /* 마을 오두막 버튼 카드 */
+    .houses-layer {
+      position: relative;
+      z-index: 3;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      padding: 12px 2px 6px;
+    }
+
+    .house-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .house-card {
+      position: relative;
+      flex: 1;
+      background: rgba(15, 34, 28, 0.92);
+      border: 1.5px solid rgba(244, 196, 48, 0.55);
+      border-radius: 16px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .house-card:active {
+      transform: scale(0.96);
+    }
+
+    .house-card.featured {
+      background: linear-gradient(145deg, rgba(138, 24, 24, 0.95), rgba(20, 44, 35, 0.95));
+      border-color: var(--accent-gold);
+    }
+
+    .house-roof-icon {
+      font-size: 34px;
+      line-height: 1.1;
+      margin-bottom: 4px;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.4));
+    }
+
+    .house-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      background: rgba(244, 196, 48, 0.16);
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    .house-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .house-desc {
+      font-size: 11px;
+      color: #d0dfd8;
+      margin-top: 3px;
+      line-height: 1.3;
+    }
+
+    /* =========================================
+       2. 소원 트리 광장 (쪽지 걸기) 화면
+       ========================================= */
+    .tree-stage {
+      position: relative;
+      flex: 1;
+      background: radial-gradient(circle at 50% 45%, #193b33 0%, #0b1b18 85%);
+      border: 1.5px solid var(--border-gold);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    .tree-hint-bar {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(8, 19, 26, 0.8);
+      border: 1px solid rgba(244, 196, 48, 0.4);
+      color: var(--accent-gold);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      z-index: 5;
+    }
+
+    .tree-svg-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      height: 100%;
+      max-height: 410px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ornament-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 0 12px rgba(244, 196, 48, 0.55);
+      animation: sway 2.8s ease-in-out infinite alternate;
+      z-index: 4;
+    }
+
+    .ornament-pin:active {
+      transform: translate(-50%, -50%) scale(1.18);
+    }
+
+    @keyframes sway {
+      0% { transform: translate(-50%, -50%) rotate(-5deg); }
+      100% { transform: translate(-50%, -50%) rotate(5deg); }
+    }
+
+    .ornament-picker {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 10px 0;
+    }
+
+    .orn-choice {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--bg-card-soft);
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .orn-choice.selected {
+      border-color: var(--accent-gold);
+      background: rgba(214, 40, 40, 0.35);
+      box-shadow: 0 0 10px rgba(244, 196, 48, 0.35);
+    }
+
+    /* =========================================
+       3. 틀린그림찾기 화면 스타일
+       ========================================= */
     .card-box {
       background: var(--bg-card);
       border: 1px solid var(--border-gold);
       border-radius: 16px;
       padding: 14px;
-      margin-top: 12px;
+      margin-top: 10px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
 
@@ -139,11 +386,11 @@
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.2);
       border-radius: 14px;
-      padding: 15px;
-      font-size: 16.5px;
+      padding: 14px;
+      font-size: 16px;
       font-weight: 800;
       cursor: pointer;
-      margin-top: 12px;
+      margin-top: 10px;
       box-shadow: 0 6px 18px rgba(214, 40, 40, 0.4);
       transition: transform 0.1s ease;
     }
@@ -312,6 +559,7 @@
       cursor: pointer;
     }
 
+    /* 모달 공통 */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -364,7 +612,7 @@
       margin-bottom: 4px;
     }
 
-    .input-group input {
+    .input-group input, .input-group textarea {
       width: 100%;
       background: #0b1913;
       border: 1px solid rgba(255, 255, 255, 0.2);
@@ -373,9 +621,10 @@
       color: #fff;
       font-size: 14px;
       outline: none;
+      font-family: inherit;
     }
 
-    .input-group input:focus {
+    .input-group input:focus, .input-group textarea:focus {
       border-color: var(--accent-gold);
     }
 
@@ -393,6 +642,32 @@
     .consent-row input {
       margin-top: 2px;
       accent-color: var(--accent-red);
+    }
+
+    .note-paper {
+      background: #fdf6e3;
+      color: #2c221e;
+      border-radius: 14px;
+      padding: 18px 16px;
+      margin: 12px 0;
+      border: 2px dashed #d62828;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+      text-align: left;
+    }
+
+    .note-paper-msg {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.5;
+      word-break: keep-all;
+      margin: 8px 0 12px;
+    }
+
+    .note-paper-meta {
+      font-size: 12px;
+      color: #6b5b53;
+      text-align: right;
+      font-weight: 700;
     }
 
     .toast {
@@ -419,18 +694,104 @@
 </head>
 <body>
   <canvas id="snow-canvas"></canvas>
-  <div id="toast" class="toast">오답! +1.5초 페널티</div>
+  <div id="toast" class="toast">알림</div>
 
   <div class="app-container">
-    <!-- 1. 시작 화면 -->
-    <section id="screen-start" class="screen active">
-      <div class="header-banner">
-        <div class="badge-xmas">🎄 KEYESCAPE X-MAS EVENT</div>
-        <h1 class="title-main">포스터 <span>틀린그림찾기</span></h1>
-        <p class="subtitle">랜덤 테마 포스터 속 다른 그림 5곳을 찾아보세요!</p>
+    <!-- =================================================================
+         1. 메인 허브: KEYESCAPE 크리스마스 빌리지
+         ================================================================= -->
+    <section id="screen-village" class="screen active">
+      <div class="village-header">
+        <div class="badge-xmas">❄️ KEYESCAPE CHRISTMAS VILLAGE</div>
+        <h1 class="title-main">키이스케이프 <span>크리스마스 마을</span></h1>
+        <p class="subtitle">마을의 오두막을 눌러 크리스마스 이벤트에 참여해 보세요!</p>
       </div>
 
-      <div class="card-box">
+      <div class="village-map">
+        <div class="moon"></div>
+        <div class="snow-hill-back"></div>
+        <div class="snow-hill-front"></div>
+
+        <div class="houses-layer">
+          <!-- 상단 메인 오두막: 틀린그림찾기 -->
+          <div class="house-row">
+            <div class="house-card featured" onclick="switchScreen('screen-diff-lobby')">
+              <div class="house-roof-icon">🏠</div>
+              <div class="house-tag">EVENT 01 · 타임어택</div>
+              <div class="house-name">포스터 탐정 오두막</div>
+              <div class="house-desc">테마 포스터 속 다른 그림 5곳을 찾아 최단 기록 랭킹에 도전하세요!</div>
+            </div>
+          </div>
+
+          <!-- 하단 좌/우 오두막: 소원 트리 & 산타 우체국 -->
+          <div class="house-row">
+            <div class="house-card" onclick="openTreeScreen()">
+              <div class="house-roof-icon">🎄</div>
+              <div class="house-tag">EVENT 02 · 방명록</div>
+              <div class="house-name">소원 트리 광장</div>
+              <div class="house-desc">트리에 쪽지를 걸고 다른 손님들의 쪽지를 읽어보세요</div>
+            </div>
+
+            <div class="house-card" onclick="openFortuneModal()">
+              <div class="house-roof-icon">🎁</div>
+              <div class="house-tag">EVENT 03 · 미니</div>
+              <div class="house-name">산타의 선물 창고</div>
+              <div class="house-desc">오늘의 방탈출 행운 카드 뽑기</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         2. EVENT 02: 소원 트리 광장 (트리에 쪽지 걸기 & 열람)
+         ================================================================= -->
+    <section id="screen-tree" class="screen">
+      <div class="sub-topbar">
+        <button type="button" class="btn-back" onclick="switchScreen('screen-village')">← 마을로 돌아가기</button>
+        <span style="font-size:13px; font-weight:800; color:var(--accent-gold);">🎄 소원 트리 광장</span>
+        <span id="tree-note-count" style="font-size:11.5px; color:var(--text-muted);">쪽지 0개</span>
+      </div>
+
+      <div class="tree-stage">
+        <div class="tree-hint-bar">✨ 트리에 걸린 장식을 누르면 다른 손님의 쪽지가 열립니다!</div>
+        <div id="tree-svg-wrap" class="tree-svg-wrap">
+          <!-- 크리스마스 트리 벡터 일러스트 -->
+          <svg viewBox="0 0 300 380" width="100%" height="100%" style="overflow:visible;">
+            <!-- 트리 바닥 그림자 -->
+            <ellipse cx="150" cy="355" rx="95" ry="14" fill="rgba(0,0,0,0.45)" />
+            <!-- 나무 기둥 -->
+            <rect x="134" y="310" width="32" height="44" rx="4" fill="#5c3a21" />
+            <!-- 트리 3단 잎사귀 -->
+            <polygon points="150,145 45,315 255,315" fill="#14533c" stroke="#1e6f50" stroke-width="2" />
+            <polygon points="150,95 62,245 238,245" fill="#19664a" stroke="#248260" stroke-width="2" />
+            <polygon points="150,42 82,170 218,170" fill="#1f7a58" stroke="#2c9970" stroke-width="2" />
+            <!-- 금빛 가랜드 전구선 -->
+            <path d="M98,145 Q150,172 202,145" fill="none" stroke="#f4c430" stroke-width="2.5" stroke-dasharray="4 4" opacity="0.8" />
+            <path d="M76,218 Q150,252 224,218" fill="none" stroke="#f4c430" stroke-width="2.5" stroke-dasharray="4 4" opacity="0.8" />
+            <path d="M58,290 Q150,328 242,290" fill="none" stroke="#f4c430" stroke-width="2.5" stroke-dasharray="4 4" opacity="0.8" />
+            <!-- 꼭대기 왕별 -->
+            <polygon points="150,12 158,31 179,33 163,46 168,66 150,55 132,66 137,46 121,33 142,31" fill="#f4c430" />
+          </svg>
+          <!-- 동적으로 쪽지 오너먼트들이 매달리는 레이어 -->
+          <div id="ornaments-layer" style="position:absolute; inset:0;"></div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" onclick="openWriteNoteModal()">✍️ 내 소원 쪽지 트리에 걸기</button>
+    </section>
+
+    <!-- =================================================================
+         3. EVENT 01: 틀린그림찾기 로비
+         ================================================================= -->
+    <section id="screen-diff-lobby" class="screen">
+      <div class="sub-topbar">
+        <button type="button" class="btn-back" onclick="switchScreen('screen-village')">← 마을로 돌아가기</button>
+        <span style="font-size:13px; font-weight:800; color:var(--accent-gold);">🏠 포스터 탐정 오두막</span>
+        <span style="width:68px;"></span>
+      </div>
+
+      <div class="card-box" style="margin-top:2px;">
         <div class="section-label">
           <span>📌 게임 안내</span>
           <span style="color:var(--text-muted); font-weight:500;">테마 8종 랜덤 출제</span>
@@ -453,7 +814,9 @@
       </div>
     </section>
 
-    <!-- 2. 게임 화면 -->
+    <!-- =================================================================
+         4. 틀린그림찾기 플레이 화면
+         ================================================================= -->
     <section id="screen-game" class="screen">
       <div class="game-topbar">
         <div class="stat-pill">
@@ -483,7 +846,7 @@
     </section>
   </div>
 
-  <!-- 3. 클리어 & 랭킹 등록 모달 -->
+  <!-- 모달 A: 틀린그림찾기 클리어 & 랭킹 등록 -->
   <div id="clear-modal" class="modal-backdrop">
     <div class="modal-card">
       <div class="badge-xmas">🎉 MISSION CLEAR!</div>
@@ -510,7 +873,189 @@
     </div>
   </div>
 
+  <!-- 모달 B: 소원 트리 쪽지 작성하기 -->
+  <div id="write-note-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="badge-xmas">🎄 WISH ORNAMENT</div>
+      <h2 class="modal-title">트리에 쪽지 걸기</h2>
+      <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">장식을 고르고 크리스마스 소원이나 탈출 소감을 남겨주세요!</p>
+
+      <div class="ornament-picker" id="ornament-picker">
+        <div class="orn-choice selected" data-icon="🔴">🔴</div>
+        <div class="orn-choice" data-icon="⭐">⭐</div>
+        <div class="orn-choice" data-icon="🧦">🧦</div>
+        <div class="orn-choice" data-icon="🔔">🔔</div>
+        <div class="orn-choice" data-icon="🍪">🍪</div>
+      </div>
+
+      <form id="note-form">
+        <div class="input-group">
+          <label for="note-author">작성자 (닉네임)</label>
+          <input type="text" id="note-author" placeholder="예: 산타루돌프" maxlength="10" required />
+        </div>
+        <div class="input-group">
+          <label for="note-content">쪽지 내용 (최대 60자)</label>
+          <textarea id="note-content" rows="3" placeholder="예: 올해도 키이스케이프와 함께 행복한 크리스마스! 모두 탈출 성공하세요~" maxlength="60" required></textarea>
+        </div>
+        <button type="submit" class="btn-primary" style="margin-top:12px;">트리에 매달기</button>
+        <button type="button" class="btn-mini" style="width:100%; margin-top:8px; padding:10px;" onclick="closeModal('write-note-modal')">취소</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 모달 C: 다른 사람이 건 쪽지 읽기 -->
+  <div id="read-note-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div id="read-note-icon" style="font-size:36px; margin-bottom:4px;">⭐</div>
+      <h2 class="modal-title">트리에 걸린 크리스마스 쪽지</h2>
+      <div class="note-paper">
+        <div id="read-note-text" class="note-paper-msg">쪽지 내용</div>
+        <div id="read-note-author" class="note-paper-meta">- 작성자</div>
+      </div>
+      <button type="button" class="btn-primary" onclick="closeModal('read-note-modal')">닫기</button>
+    </div>
+  </div>
+
+  <!-- 모달 D: 산타의 선물 창고 (행운 카드) -->
+  <div id="fortune-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="badge-xmas">🎁 SANTA'S LUCKY CARD</div>
+      <h2 class="modal-title">오늘의 크리스마스 방탈출 운세</h2>
+      <div class="note-paper" style="text-align:center;">
+        <div id="fortune-emoji" style="font-size:34px;">🔑</div>
+        <div id="fortune-text" class="note-paper-msg" style="text-align:center;">운세 문구</div>
+      </div>
+      <button type="button" class="btn-primary" onclick="closeModal('fortune-modal')">확인</button>
+    </div>
+  </div>
+
   <script>
+    // =========================================================================
+    // 공통 화면 전환 & 모달 제어
+    // =========================================================================
+    function switchScreen(id) {
+      document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 1500);
+    }
+
+    // =========================================================================
+    // EVENT 02: 소원 트리 쪽지 데이터 및 렌더링
+    // =========================================================================
+    let treeNotes = JSON.parse(localStorage.getItem('keyescape_xmas_tree_notes') || 'null') || [
+      { icon: '⭐', author: '키이스케이프 요정', text: '메리 크리스마스! 오늘 도전하시는 테마 꼭 노힌트 탈출하세요!', x: 50, y: 24 },
+      { icon: '🔴', author: '방탈출러버', text: '이어도사나 너무 재밌었어요! 2027년에도 꽃길만 걷자~', x: 39, y: 40 },
+      { icon: '🧦', author: '산타할아버지', text: '자물쇠 한 번에 열리는 행운의 기운을 듬뿍 두고 갑니다 🎅', x: 61, y: 43 },
+      { icon: '🔔', author: '커플탈출단', text: '크리스마스 데이트로 왔는데 대기시간 게임까지 알차네요!', x: 32, y: 60 },
+      { icon: '🍪', author: '진저브레드', text: '내년에는 연봉 오르고 원하는 일 다 잘 풀리게 해주세요!', x: 51, y: 58 },
+      { icon: '🔴', author: '루돌프사슴코', text: '우리 팀원들 오늘 10분 남기고 탈출 성공 가즈아!!', x: 68, y: 63 }
+    ];
+
+    let selectedOrnamentIcon = '🔴';
+
+    document.querySelectorAll('#ornament-picker .orn-choice').forEach((el) => {
+      el.addEventListener('click', () => {
+        document.querySelectorAll('#ornament-picker .orn-choice').forEach((c) => c.classList.remove('selected'));
+        el.classList.add('selected');
+        selectedOrnamentIcon = el.dataset.icon;
+      });
+    });
+
+    function openTreeScreen() {
+      renderTreeOrnaments();
+      switchScreen('screen-tree');
+    }
+
+    function renderTreeOrnaments() {
+      const layer = document.getElementById('ornaments-layer');
+      layer.innerHTML = '';
+      document.getElementById('tree-note-count').textContent = `쪽지 ${treeNotes.length}개`;
+
+      treeNotes.forEach((note, idx) => {
+        const pin = document.createElement('div');
+        pin.className = 'ornament-pin';
+        pin.style.left = `${note.x}%`;
+        pin.style.top = `${note.y}%`;
+        pin.style.animationDelay = `${(idx % 5) * 0.35}s`;
+        pin.textContent = note.icon;
+        pin.title = `${note.author}님의 쪽지`;
+        pin.onclick = () => {
+          document.getElementById('read-note-icon').textContent = note.icon;
+          document.getElementById('read-note-text').textContent = note.text;
+          document.getElementById('read-note-author').textContent = `- ${note.author} 님의 크리스마스 쪽지`;
+          document.getElementById('read-note-modal').classList.add('active');
+        };
+        layer.appendChild(pin);
+      });
+    }
+
+    function openWriteNoteModal() {
+      document.getElementById('note-form').reset();
+      document.getElementById('write-note-modal').classList.add('active');
+    }
+
+    document.getElementById('note-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const author = document.getElementById('note-author').value.trim();
+      const text = document.getElementById('note-content').value.trim();
+      if (!author || !text) return;
+
+      // 트리 삼각형 내부 영역(y: 26% ~ 76%)에 자연스럽게 위치 계산
+      const y = 26 + Math.random() * 50;
+      const maxSpread = ((y - 16) / 65) * 32; // 아래로 내려갈수록 좌우 폭이 넓어지는 트리 형태 반영
+      const x = 50 + (Math.random() * 2 - 1) * maxSpread;
+
+      treeNotes.push({
+        icon: selectedOrnamentIcon,
+        author,
+        text,
+        x: Math.round(x * 10) / 10,
+        y: Math.round(y * 10) / 10
+      });
+
+      localStorage.setItem('keyescape_xmas_tree_notes', JSON.stringify(treeNotes));
+      closeModal('write-note-modal');
+      renderTreeOrnaments();
+      showToast('소원 쪽지가 트리에 걸렸습니다! ✨');
+    });
+
+    // =========================================================================
+    // EVENT 03: 산타의 선물 창고 (행운 덕담 카드)
+    // =========================================================================
+    const FORTUNES = [
+      { emoji: '🔑', text: '첫 번째 자물쇠가 망설임 없이 한 번에 열리는 행운의 날입니다!' },
+      { emoji: '🧭', text: '사소한 소품 하나에서 결정적인 단서를 발견하게 될 거예요.' },
+      { emoji: '🎄', text: '팀원과의 환상적인 호흡으로 여유롭게 탈출에 성공할 기운입니다!' },
+      { emoji: '✨', text: '막혔던 문제가 산타의 선물처럼 갑자기 번뜩이며 풀립니다!' }
+    ];
+
+    function openFortuneModal() {
+      const pick = FORTUNES[Math.floor(Math.random() * FORTUNES.length)];
+      document.getElementById('fortune-emoji').textContent = pick.emoji;
+      document.getElementById('fortune-text').textContent = pick.text;
+      document.getElementById('fortune-modal').classList.add('active');
+    }
+
+    // =========================================================================
+    // EVENT 01: 틀린그림찾기 게임 로직 (반전 방식 제거 -> 획 추가 & 색상 치환만 사용)
+    // =========================================================================
     const POSTERS = [
       { id: 'p1', title: '이어도사나', src: 'posters/poster1.jpg' },
       { id: 'p2', title: '최초의 어둑시니', src: 'posters/poster2.jpg' },
@@ -586,20 +1131,6 @@
       renderLeaderboard();
     });
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, (m) => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.remove('show'), 1400);
-    }
-
     function createSharpenedBase(img) {
       const w = img.naturalWidth || img.width;
       const h = img.naturalHeight || img.height;
@@ -657,6 +1188,7 @@
       return base;
     }
 
+    // 반전 방식 제거: 오직 자연스러운 획/점 추가(strokeAdd)와 사물 색상 치환(selectiveColor)만 사용
     function generateCleanDifferences(sharpBaseCanvas) {
       const w = sharpBaseCanvas.width;
       const h = sharpBaseCanvas.height;
@@ -710,7 +1242,7 @@
 
       const selected = [];
       const minDist = 0.21;
-      const modes = ['strokeAdd', 'selectiveColor', 'organicFlip', 'strokeAdd', 'selectiveColor'];
+      const modes = ['strokeAdd', 'selectiveColor', 'strokeAdd', 'selectiveColor', 'strokeAdd'];
 
       for (const cand of candidates) {
         if (selected.length >= TOTAL_SPOTS) break;
@@ -826,37 +1358,10 @@
             }
           }
           octx.putImageData(patch, x0, y0);
-
-        } else if (spot.mode === 'organicFlip') {
-          const box = Math.round(size * 1.05);
-          const flipCanvas = document.createElement('canvas');
-          flipCanvas.width = box * 2;
-          flipCanvas.height = box * 2;
-          const fctx = flipCanvas.getContext('2d');
-
-          fctx.save();
-          fctx.translate(box * 2, 0);
-          fctx.scale(-1, 1);
-          fctx.drawImage(sharpBaseCanvas, cx - box, cy - box, box * 2, box * 2, 0, 0, box * 2, box * 2);
-          fctx.restore();
-
-          fctx.globalCompositeOperation = 'destination-in';
-          const grad = fctx.createRadialGradient(box, box, box * 0.45, box, box, box);
-          grad.addColorStop(0, 'rgba(0,0,0,1)');
-          grad.addColorStop(1, 'rgba(0,0,0,0)');
-          fctx.fillStyle = grad;
-          fctx.fillRect(0, 0, box * 2, box * 2);
-
-          octx.drawImage(flipCanvas, cx - box, cy - box);
         }
       });
 
       return { buffer: off, spots: selected };
-    }
-
-    function switchScreen(id) {
-      document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
-      document.getElementById(id).classList.add('active');
     }
 
     function fitCanvases() {
@@ -889,17 +1394,15 @@
       const w = canvasTop.width;
       const h = canvasTop.height;
 
-      // 상단: 선명화 보정된 원본 출력
       ctxTop.clearRect(0, 0, w, h);
       ctxTop.globalAlpha = 1;
       ctxTop.drawImage(baseSharpBuffer, 0, 0, w, h);
 
-      // 하단: 변형본 출력
       ctxBottom.clearRect(0, 0, w, h);
       ctxBottom.globalAlpha = 1;
       ctxBottom.drawImage(modifiedBuffer, 0, 0, w, h);
 
-      // 힌트 활성화 중: 이미 찾은(s.found) 문제는 제외하고, 아직 못 찾은(!s.found) 영역만 겹쳐서 페이드 깜빡임
+      // 힌트 활성화 중: 이미 찾은 문제는 제외하고 아직 못 찾은(!s.found) 부분만 겹쳐지며 페이드 깜빡임
       const hintBtn = document.getElementById('btn-hint');
       if (hintOverlayUntil > now) {
         hintBtn.disabled = true;
@@ -934,7 +1437,6 @@
         hintBtn.disabled = false;
       }
 
-      // 이미 찾은 정답 표시
       spots.forEach((s) => {
         if (!s.found) return;
         const x = s.nx * w;
@@ -954,7 +1456,6 @@
         });
       });
 
-      // 오답 X 표시
       wrongMarks = wrongMarks.filter((m) => now - m.createdAt < 650);
       wrongMarks.forEach((m) => {
         const x = m.nx * w;
@@ -1051,7 +1552,7 @@
     document.getElementById('btn-quit').addEventListener('click', () => {
       isPlaying = false;
       cancelAnimationFrame(timerReqId);
-      switchScreen('screen-start');
+      switchScreen('screen-diff-lobby');
     });
 
     function finishGame() {
@@ -1081,17 +1582,18 @@
       document.getElementById('clear-modal').classList.remove('active');
       document.getElementById('rank-form').reset();
       renderLeaderboard();
-      switchScreen('screen-start');
+      switchScreen('screen-diff-lobby');
       showToast('랭킹에 기록이 등록되었습니다!');
     });
 
     document.getElementById('btn-skip-rank').addEventListener('click', () => {
       document.getElementById('clear-modal').classList.remove('active');
-      switchScreen('screen-start');
+      switchScreen('screen-diff-lobby');
     });
 
     window.addEventListener('resize', fitCanvases);
 
+    // 눈 내리는 배경 효과
     (function initSnow() {
       const sc = document.getElementById('snow-canvas');
       const sctx = sc.getContext('2d');
@@ -1100,7 +1602,7 @@
       function resizeSnow() {
         sc.width = window.innerWidth;
         sc.height = window.innerHeight;
-        flakes = Array.from({ length: 36 }, () => ({
+        flakes = Array.from({ length: 38 }, () => ({
           x: Math.random() * sc.width,
           y: Math.random() * sc.height,
           r: 1.2 + Math.random() * 2.4,
@@ -1110,7 +1612,7 @@
 
       function tickSnow() {
         sctx.clearRect(0, 0, sc.width, sc.height);
-        sctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+        sctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
         flakes.forEach((f) => {
           f.y += f.v;
           if (f.y > sc.height) {
