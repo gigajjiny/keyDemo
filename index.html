@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KEYESCAPE 크리스마스 틀린그림찾기</title>
+  <style>
+    :root {
+      --bg-dark: #0b1913;
+      --bg-card: #13281f;
+      --bg-card-soft: #1a3529;
+      --accent-red: #d62828;
+      --accent-red-dark: #a61c1c;
+      --accent-gold: #f4c430;
+      --accent-green: #2ec4b6;
+      --text-main: #f8f9fa;
+      --text-muted: #b7c9c0;
+      --border-gold: rgba(244, 196, 48, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at top, #173628 0%, var(--bg-dark) 75%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      touch-action: manipulation;
+    }
+
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .app-container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 14px;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      width: 100%;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .header-banner {
+      text-align: center;
+      padding: 10px 8px 6px;
+    }
+
+    .badge-xmas {
+      display: inline-block;
+      background: rgba(214, 40, 40, 0.25);
+      border: 1px solid rgba(244, 196, 48, 0.5);
+      color: var(--accent-gold);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .title-main {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      line-height: 1.25;
+    }
+
+    .title-main span {
+      color: var(--accent-gold);
+    }
+
+    .subtitle {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .card-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: 16px;
+      padding: 12px;
+      margin-top: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .poster-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      max-height: 165px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .poster-chip {
+      background: var(--bg-card-soft);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .poster-chip.selected {
+      background: rgba(214, 40, 40, 0.35);
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+      box-shadow: 0 0 10px rgba(244, 196, 48, 0.2);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent-red), var(--accent-red-dark));
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 10px;
+      box-shadow: 0 6px 18px rgba(214, 40, 40, 0.4);
+      transition: transform 0.1s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .ranking-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+
+    .rank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-size: 12.5px;
+    }
+
+    .rank-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rank-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: var(--bg-card-soft);
+      color: var(--accent-gold);
+      font-weight: 800;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rank-row:nth-child(1) .rank-num { background: #f4c430; color: #111; }
+    .rank-row:nth-child(2) .rank-num { background: #d1d5db; color: #111; }
+    .rank-row:nth-child(3) .rank-num { background: #cd7f32; color: #111; }
+
+    .rank-time {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: var(--accent-green);
+    }
+
+    .staff-toggle {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .staff-toggle.active {
+      background: var(--accent-gold);
+      color: #111;
+      font-weight: 700;
+    }
+
+    .game-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .stat-pill {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-title {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 16px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-gold);
+    }
+
+    .game-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-mini {
+      background: var(--bg-card-soft);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-mini.hint {
+      border-color: rgba(244, 196, 48, 0.5);
+      color: var(--accent-gold);
+    }
+
+    .boards-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .canvas-frame {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid rgba(244, 196, 48, 0.4);
+      background: #08120e;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    .canvas-tag {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: rgba(11, 25, 19, 0.78);
+      color: var(--accent-gold);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid rgba(244, 196, 48, 0.35);
+      pointer-events: none;
+    }
+
+    canvas.game-canvas {
+      display: block;
+      cursor: pointer;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 12, 9, 0.85);
+      z-index: 20;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--accent-gold);
+      border-radius: 18px;
+      padding: 20px 18px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent-gold);
+    }
+
+    .clear-record {
+      font-size: 32px;
+      font-weight: 900;
+      color: #fff;
+      margin: 10px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .input-group {
+      text-align: left;
+      margin-top: 10px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .input-group input {
+      width: 100%;
+      background: #0b1913;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .input-group input:focus {
+      border-color: var(--accent-gold);
+    }
+
+    .consent-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      text-align: left;
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .consent-row input {
+      margin-top: 2px;
+      accent-color: var(--accent-red);
+    }
+
+    .toast {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(214, 40, 40, 0.95);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      z-index: 30;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas"></canvas>
+  <div id="toast" class="toast">오답! +1.5초 페널티</div>
+
+  <div class="app-container">
+    <!-- 1. 시작 화면 -->
+    <section id="screen-start" class="screen active">
+      <div class="header-banner">
+        <div class="badge-xmas">🎄 KEYESCAPE X-MAS EVENT</div>
+        <h1 class="title-main">포스터 <span>틀린그림찾기</span></h1>
+        <p class="subtitle">다른 그림 5곳을 모두 찾아 최단 기록에 도전하세요!</p>
+      </div>
+
+      <div class="card-box">
+        <div class="section-label">
+          <span>테마 포스터 선택</span>
+          <span id="poster-count-label" style="color:var(--text-muted); font-weight:500;">총 8종</span>
+        </div>
+        <div id="poster-grid" class="poster-grid"></div>
+      </div>
+
+      <button type="button" id="btn-start-game" class="btn-primary">게임 시작하기 (5곳 찾기)</button>
+
+      <div class="card-box" style="flex:1; display:flex; flex-direction:column; min-height:0;">
+        <div class="section-label">
+          <span>🏆 실시간 명예의 전당</span>
+          <button type="button" id="btn-staff-mode" class="staff-toggle">스태프 번호확인 OFF</button>
+        </div>
+        <div id="ranking-list" class="ranking-list"></div>
+      </div>
+    </section>
+
+    <!-- 2. 게임 화면 -->
+    <section id="screen-game" class="screen">
+      <div class="game-topbar">
+        <div class="stat-pill">
+          <span class="stat-title">경과 시간</span>
+          <span id="timer-display" class="stat-value">00:00.00</span>
+        </div>
+        <div class="stat-pill" style="text-align:center;">
+          <span class="stat-title">찾은 개수</span>
+          <span id="found-display" class="stat-value" style="color:var(--accent-green);">0 / 5</span>
+        </div>
+        <div class="game-actions">
+          <button type="button" id="btn-hint" class="btn-mini hint">힌트 (+3초)</button>
+          <button type="button" id="btn-quit" class="btn-mini">나가기</button>
+        </div>
+      </div>
+
+      <div id="boards-wrapper" class="boards-wrapper">
+        <div id="frame-top" class="canvas-frame">
+          <span class="canvas-tag">원본 포스터</span>
+          <canvas id="canvas-top" class="game-canvas"></canvas>
+        </div>
+        <div id="frame-bottom" class="canvas-frame">
+          <span class="canvas-tag">다른 그림 (5곳)</span>
+          <canvas id="canvas-bottom" class="game-canvas"></canvas>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 3. 클리어 & 랭킹 등록 모달 -->
+  <div id="clear-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="badge-xmas">🎉 MISSION CLEAR!</div>
+      <h2 class="modal-title">5곳을 모두 찾았습니다!</h2>
+      <div id="final-time-text" class="clear-record">00:18.42</div>
+      <p style="font-size:12px; color:var(--text-muted);">랭킹에 등록하시면 추첨 및 상위 기록 달성 시 크리스마스 경품을 드립니다.</p>
+
+      <form id="rank-form">
+        <div class="input-group">
+          <label for="player-name">이름 (닉네임 - 랭킹판 공개)</label>
+          <input type="text" id="player-name" placeholder="예: 김탈출" maxlength="12" required />
+        </div>
+        <div class="input-group">
+          <label for="player-phone">연락처 (비공개 - 경품 안내용)</label>
+          <input type="tel" id="player-phone" placeholder="예: 010-1234-5678" maxlength="15" required />
+        </div>
+        <label class="consent-row">
+          <input type="checkbox" id="privacy-consent" required />
+          <span>경품 지급 안내를 위한 이름 및 연락처 수집에 동의합니다. (이벤트 종료 후 즉시 파기)</span>
+        </label>
+        <button type="submit" class="btn-primary" style="margin-top:12px;">랭킹 등록하기</button>
+        <button type="button" id="btn-skip-rank" class="btn-mini" style="width:100%; margin-top:8px; padding:10px;">등록하지 않고 돌아가기</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const POSTERS = [
+      { id: 'p1', title: '이어도사나', src: 'posters/poster1.jpg' },
+      { id: 'p2', title: '최초의 어둑시니', src: 'posters/poster2.jpg' },
+      { id: 'p3', title: 'NOT MONKEY', src: 'posters/poster3.jpg' },
+      { id: 'p4', title: '괴록', src: 'posters/poster4.jpg' },
+      { id: 'p5', title: 'DESSERT PUZZLE', src: 'posters/poster5.jpg' },
+      { id: 'p6', title: '투투 어드벤쳐', src: 'posters/poster6.jpg' },
+      { id: 'p7', title: 'AYAKO', src: 'posters/poster7.jpg' },
+      { id: 'p8', title: 'NOSTALGIA VISTA', src: 'posters/poster8.jpg' }
+    ];
+
+    let selectedPosterId = 'random';
+    let staffMode = false;
+
+    let leaderboard = JSON.parse(localStorage.getItem('keyescape_xmas_rank') || 'null') || [
+      { name: '산타클로스', phone: '010-1225-2026', timeMs: 14280, theme: '이어도사나' },
+      { name: '루돌프코', phone: '010-9876-5432', timeMs: 19650, theme: '괴록' },
+      { name: '방탈출고인물', phone: '010-3344-5566', timeMs: 24110, theme: 'AYAKO' }
+    ];
+
+    const TOTAL_SPOTS = 5;
+    let originalImg = null;
+    let modifiedBuffer = null;
+    let spots = [];
+    let wrongMarks = [];
+    let startTime = 0;
+    let penaltyMs = 0;
+    let timerReqId = null;
+    let isPlaying = false;
+    let currentThemeTitle = '';
+    let lastClearMs = 0;
+
+    const canvasTop = document.getElementById('canvas-top');
+    const canvasBottom = document.getElementById('canvas-bottom');
+    const ctxTop = canvasTop.getContext('2d');
+    const ctxBottom = canvasBottom.getContext('2d');
+
+    function renderPosterGrid() {
+      const grid = document.getElementById('poster-grid');
+      grid.innerHTML = '';
+
+      const randomChip = document.createElement('div');
+      randomChip.className = 'poster-chip' + (selectedPosterId === 'random' ? ' selected' : '');
+      randomChip.textContent = '🎲 랜덤 출제';
+      randomChip.onclick = () => {
+        selectedPosterId = 'random';
+        renderPosterGrid();
+      };
+      grid.appendChild(randomChip);
+
+      POSTERS.forEach((p) => {
+        const chip = document.createElement('div');
+        chip.className = 'poster-chip' + (selectedPosterId === p.id ? ' selected' : '');
+        chip.textContent = p.title;
+        chip.onclick = () => {
+          selectedPosterId = p.id;
+          renderPosterGrid();
+        };
+        grid.appendChild(chip);
+      });
+
+      document.getElementById('poster-count-label').textContent = `총 ${POSTERS.length}종`;
+    }
+
+    function formatTime(ms) {
+      const totalSec = ms / 1000;
+      const mins = Math.floor(totalSec / 60);
+      const secs = Math.floor(totalSec % 60);
+      const hundredths = Math.floor((ms % 1000) / 10);
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${String(hundredths).padStart(2, '0')}`;
+    }
+
+    function renderLeaderboard() {
+      const list = document.getElementById('ranking-list');
+      list.innerHTML = '';
+      const sorted = [...leaderboard].sort((a, b) => a.timeMs - b.timeMs);
+
+      sorted.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'rank-row';
+        const phoneDisplay = staffMode ? ` (${item.phone})` : '';
+        row.innerHTML = `
+          <div class="rank-left">
+            <span class="rank-num">${idx + 1}</span>
+            <div>
+              <div style="font-weight:700;">${escapeHtml(item.name)}<span style="color:var(--accent-gold); font-size:11px;">${escapeHtml(phoneDisplay)}</span></div>
+              <div style="font-size:10px; color:var(--text-muted);">${escapeHtml(item.theme || '')}</div>
+            </div>
+          </div>
+          <div class="rank-time">${formatTime(item.timeMs)}</div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    document.getElementById('btn-staff-mode').addEventListener('click', (e) => {
+      staffMode = !staffMode;
+      e.target.classList.toggle('active', staffMode);
+      e.target.textContent = staffMode ? '스태프 번호확인 ON' : '스태프 번호확인 OFF';
+      renderLeaderboard();
+    });
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 1400);
+    }
+
+    function generateDifferencesOnCopy(img) {
+      const w = img.naturalWidth || img.width;
+      const h = img.naturalHeight || img.height;
+
+      const off = document.createElement('canvas');
+      off.width = w;
+      off.height = h;
+      const octx = off.getContext('2d');
+      octx.drawImage(img, 0, 0, w, h);
+
+      const generated = [];
+      const minDistance = 0.19;
+      const spotRadiusRatio = 0.068;
+      const editTypes = ['hueShift', 'mirrorPatch', 'cloneErase', 'invertContrast', 'hueShift'];
+
+      let attempts = 0;
+      while (generated.length < TOTAL_SPOTS && attempts < 400) {
+        attempts++;
+        const nx = 0.17 + Math.random() * 0.66;
+        const ny = 0.17 + Math.random() * 0.66;
+
+        const tooClose = generated.some((s) => Math.hypot(s.nx - nx, s.ny - ny) < minDistance);
+        if (tooClose) continue;
+
+        const type = editTypes[generated.length % editTypes.length];
+        generated.push({
+          nx,
+          ny,
+          nr: spotRadiusRatio,
+          found: false,
+          type,
+          hintPulse: 0
+        });
+      }
+
+      generated.forEach((spot) => {
+        const cx = Math.round(spot.nx * w);
+        const cy = Math.round(spot.ny * h);
+        const r = Math.max(18, Math.round(Math.min(w, h) * spot.nr));
+
+        octx.save();
+        octx.beginPath();
+        octx.arc(cx, cy, r, 0, Math.PI * 2);
+        octx.clip();
+
+        if (spot.type === 'hueShift') {
+          const angle = (Math.random() > 0.5 ? 1 : -1) * (115 + Math.floor(Math.random() * 55));
+          octx.filter = `hue-rotate(${angle}deg) saturate(135%)`;
+          octx.drawImage(img, 0, 0, w, h);
+        } else if (spot.type === 'mirrorPatch') {
+          octx.translate(cx * 2, 0);
+          octx.scale(-1, 1);
+          octx.drawImage(img, 0, 0, w, h);
+        } else if (spot.type === 'cloneErase') {
+          const offsetX = (cx > w * 0.5 ? -1 : 1) * Math.round(r * 1.15);
+          const offsetY = (cy > h * 0.5 ? -1 : 1) * Math.round(r * 0.45);
+          octx.drawImage(
+            img,
+            cx - r + offsetX, cy - r + offsetY, r * 2, r * 2,
+            cx - r, cy - r, r * 2, r * 2
+          );
+        } else if (spot.type === 'invertContrast') {
+          octx.filter = 'invert(85%) contrast(120%)';
+          octx.drawImage(img, 0, 0, w, h);
+        }
+
+        octx.restore();
+
+        const feather = document.createElement('canvas');
+        feather.width = r * 2 + 8;
+        feather.height = r * 2 + 8;
+        const fctx = feather.getContext('2d');
+        const fx = r + 4;
+        const fy = r + 4;
+
+        fctx.drawImage(off, cx - fx, cy - fy, feather.width, feather.height, 0, 0, feather.width, feather.height);
+        fctx.globalCompositeOperation = 'destination-in';
+        const grad = fctx.createRadialGradient(fx, fy, r * 0.55, fx, fy, r);
+        grad.addColorStop(0, 'rgba(0,0,0,1)');
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        fctx.fillStyle = grad;
+        fctx.fillRect(0, 0, feather.width, feather.height);
+
+        octx.drawImage(img, cx - fx, cy - fy, feather.width, feather.height, cx - fx, cy - fy, feather.width, feather.height);
+        octx.drawImage(feather, cx - fx, cy - fy);
+      });
+
+      return { buffer: off, spots: generated };
+    }
+
+    function switchScreen(id) {
+      document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function fitCanvases() {
+      if (!originalImg) return;
+      const wrapper = document.getElementById('boards-wrapper');
+      const availW = wrapper.clientWidth - 4;
+      const availH = (wrapper.clientHeight - 12) / 2;
+
+      const imgRatio = originalImg.width / originalImg.height;
+      let drawW = availW;
+      let drawH = drawW / imgRatio;
+
+      if (drawH > availH) {
+        drawH = availH;
+        drawW = drawH * imgRatio;
+      }
+
+      [canvasTop, canvasBottom].forEach((c) => {
+        c.width = Math.floor(drawW);
+        c.height = Math.floor(drawH);
+      });
+    }
+
+    function drawGameFrame(now) {
+      if (!isPlaying || !originalImg || !modifiedBuffer) return;
+
+      const elapsed = (now - startTime) + penaltyMs;
+      document.getElementById('timer-display').textContent = formatTime(elapsed);
+
+      const w = canvasTop.width;
+      const h = canvasTop.height;
+
+      ctxTop.clearRect(0, 0, w, h);
+      ctxTop.drawImage(originalImg, 0, 0, w, h);
+
+      ctxBottom.clearRect(0, 0, w, h);
+      ctxBottom.drawImage(modifiedBuffer, 0, 0, w, h);
+
+      spots.forEach((s) => {
+        const x = s.nx * w;
+        const y = s.ny * h;
+        const r = Math.min(w, h) * (s.nr * 1.15);
+
+        if (s.found) {
+          [ctxTop, ctxBottom].forEach((ctx) => {
+            ctx.save();
+            ctx.strokeStyle = '#2ec4b6';
+            ctx.lineWidth = 3.5;
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+            ctx.shadowBlur = 6;
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          });
+        } else if (s.hintPulse > now) {
+          const pulse = 1 + Math.sin(now / 90) * 0.22;
+          [ctxTop, ctxBottom].forEach((ctx) => {
+            ctx.save();
+            ctx.strokeStyle = '#f4c430';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([5, 4]);
+            ctx.beginPath();
+            ctx.arc(x, y, r * pulse, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          });
+        }
+      });
+
+      wrongMarks = wrongMarks.filter((m) => now - m.createdAt < 650);
+      wrongMarks.forEach((m) => {
+        const x = m.nx * w;
+        const y = m.ny * h;
+        const alpha = 1 - (now - m.createdAt) / 650;
+        [ctxTop, ctxBottom].forEach((ctx) => {
+          ctx.save();
+          ctx.strokeStyle = `rgba(214, 40, 40, ${alpha})`;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(x - 12, y - 12);
+          ctx.lineTo(x + 12, y + 12);
+          ctx.moveTo(x + 12, y - 12);
+          ctx.lineTo(x - 12, y + 12);
+          ctx.stroke();
+          ctx.restore();
+        });
+      });
+
+      timerReqId = requestAnimationFrame(drawGameFrame);
+    }
+
+    function handleBoardTap(e) {
+      if (!isPlaying) return;
+      const rect = e.target.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width;
+      const ny = (e.clientY - rect.top) / rect.height;
+
+      let hit = false;
+      for (const spot of spots) {
+        if (spot.found) continue;
+        const dist = Math.hypot(spot.nx - nx, spot.ny - ny);
+        if (dist <= spot.nr * 1.35) {
+          spot.found = true;
+          hit = true;
+          break;
+        }
+      }
+
+      if (hit) {
+        const foundCount = spots.filter((s) => s.found).length;
+        document.getElementById('found-display').textContent = `${foundCount} / ${TOTAL_SPOTS}`;
+
+        if (foundCount === TOTAL_SPOTS) {
+          finishGame();
+        }
+      } else {
+        penaltyMs += 1500;
+        wrongMarks.push({ nx, ny, createdAt: performance.now() });
+        showToast('틀렸습니다! +1.5초 페널티');
+      }
+    }
+
+    canvasTop.addEventListener('pointerdown', handleBoardTap);
+    canvasBottom.addEventListener('pointerdown', handleBoardTap);
+
+    document.getElementById('btn-start-game').addEventListener('click', () => {
+      const chosen = selectedPosterId === 'random'
+        ? POSTERS[Math.floor(Math.random() * POSTERS.length)]
+        : POSTERS.find((p) => p.id === selectedPosterId) || POSTERS[0];
+
+      currentThemeTitle = chosen.title;
+      const img = new Image();
+      img.onload = () => {
+        originalImg = img;
+        const result = generateDifferencesOnCopy(img);
+        modifiedBuffer = result.buffer;
+        spots = result.spots;
+        wrongMarks = [];
+        penaltyMs = 0;
+
+        document.getElementById('found-display').textContent = `0 / ${TOTAL_SPOTS}`;
+        switchScreen('screen-game');
+        fitCanvases();
+
+        isPlaying = true;
+        startTime = performance.now();
+        cancelAnimationFrame(timerReqId);
+        timerReqId = requestAnimationFrame(drawGameFrame);
+      };
+      img.onerror = () => {
+        alert(`이미지(${chosen.src})를 불러올 수 없습니다.\nposters 폴더 안에 파일명이 정확한지 확인해 주세요.`);
+      };
+      img.src = chosen.src;
+    });
+
+    document.getElementById('btn-hint').addEventListener('click', () => {
+      if (!isPlaying) return;
+      const target = spots.find((s) => !s.found);
+      if (!target) return;
+      penaltyMs += 3000;
+      target.hintPulse = performance.now() + 2200;
+      showToast('힌트 사용! +3.0초 추가');
+    });
+
+    document.getElementById('btn-quit').addEventListener('click', () => {
+      isPlaying = false;
+      cancelAnimationFrame(timerReqId);
+      switchScreen('screen-start');
+    });
+
+    function finishGame() {
+      isPlaying = false;
+      cancelAnimationFrame(timerReqId);
+      lastClearMs = Math.round((performance.now() - startTime) + penaltyMs);
+      document.getElementById('final-time-text').textContent = formatTime(lastClearMs);
+      document.getElementById('clear-modal').classList.add('active');
+    }
+
+    document.getElementById('rank-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('player-name').value.trim();
+      const phone = document.getElementById('player-phone').value.trim();
+      if (!name || !phone) return;
+
+      const existingIdx = leaderboard.findIndex((r) => r.phone.replace(/\D/g, '') === phone.replace(/\D/g, ''));
+      if (existingIdx >= 0) {
+        if (lastClearMs < leaderboard[existingIdx].timeMs) {
+          leaderboard[existingIdx] = { name, phone, timeMs: lastClearMs, theme: currentThemeTitle };
+        }
+      } else {
+        leaderboard.push({ name, phone, timeMs: lastClearMs, theme: currentThemeTitle });
+      }
+
+      localStorage.setItem('keyescape_xmas_rank', JSON.stringify(leaderboard));
+      document.getElementById('clear-modal').classList.remove('active');
+      document.getElementById('rank-form').reset();
+      renderLeaderboard();
+      switchScreen('screen-start');
+      showToast('랭킹에 기록이 등록되었습니다!');
+    });
+
+    document.getElementById('btn-skip-rank').addEventListener('click', () => {
+      document.getElementById('clear-modal').classList.remove('active');
+      switchScreen('screen-start');
+    });
+
+    window.addEventListener('resize', fitCanvases);
+
+    (function initSnow() {
+      const sc = document.getElementById('snow-canvas');
+      const sctx = sc.getContext('2d');
+      let flakes = [];
+
+      function resizeSnow() {
+        sc.width = window.innerWidth;
+        sc.height = window.innerHeight;
+        flakes = Array.from({ length: 36 }, () => ({
+          x: Math.random() * sc.width,
+          y: Math.random() * sc.height,
+          r: 1.2 + Math.random() * 2.4,
+          v: 0.4 + Math.random() * 0.9
+        }));
+      }
+
+      function tickSnow() {
+        sctx.clearRect(0, 0, sc.width, sc.height);
+        sctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+        flakes.forEach((f) => {
+          f.y += f.v;
+          if (f.y > sc.height) {
+            f.y = -5;
+            f.x = Math.random() * sc.width;
+          }
+          sctx.beginPath();
+          sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          sctx.fill();
+        });
+        requestAnimationFrame(tickSnow);
+      }
+
+      window.addEventListener('resize', resizeSnow);
+      resizeSnow();
+      tickSnow();
+    })();
+
+    renderPosterGrid();
+    renderLeaderboard();
+  </script>
+</body>
+</html>
