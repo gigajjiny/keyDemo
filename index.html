@@ -52,7 +52,7 @@
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      padding: 12px 14px;
+      padding: 14px;
     }
 
     .screen {
@@ -68,7 +68,7 @@
 
     .header-banner {
       text-align: center;
-      padding: 10px 8px 6px;
+      padding: 14px 8px 10px;
     }
 
     .badge-xmas {
@@ -81,11 +81,11 @@
       padding: 4px 10px;
       border-radius: 999px;
       letter-spacing: 0.5px;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
 
     .title-main {
-      font-size: 22px;
+      font-size: 24px;
       font-weight: 800;
       letter-spacing: -0.5px;
       line-height: 1.25;
@@ -96,60 +96,41 @@
     }
 
     .subtitle {
-      font-size: 12.5px;
+      font-size: 13px;
       color: var(--text-muted);
-      margin-top: 4px;
+      margin-top: 6px;
     }
 
     .card-box {
       background: var(--bg-card);
       border: 1px solid var(--border-gold);
       border-radius: 16px;
-      padding: 12px;
-      margin-top: 10px;
+      padding: 14px;
+      margin-top: 12px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
 
+    .rule-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .rule-list li strong {
+      color: var(--text-main);
+    }
+
     .section-label {
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--accent-gold);
-      margin-bottom: 8px;
+      margin-bottom: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-    }
-
-    .poster-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      max-height: 165px;
-      overflow-y: auto;
-      padding-right: 2px;
-    }
-
-    .poster-chip {
-      background: var(--bg-card-soft);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 10px;
-      padding: 9px 6px;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--text-main);
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .poster-chip.selected {
-      background: rgba(214, 40, 40, 0.35);
-      border-color: var(--accent-gold);
-      color: var(--accent-gold);
-      box-shadow: 0 0 10px rgba(244, 196, 48, 0.2);
     }
 
     .btn-primary {
@@ -158,11 +139,11 @@
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.2);
       border-radius: 14px;
-      padding: 14px;
-      font-size: 16px;
+      padding: 15px;
+      font-size: 16.5px;
       font-weight: 800;
       cursor: pointer;
-      margin-top: 10px;
+      margin-top: 12px;
       box-shadow: 0 6px 18px rgba(214, 40, 40, 0.4);
       transition: transform 0.1s ease;
     }
@@ -175,8 +156,8 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      max-height: 170px;
       overflow-y: auto;
+      flex: 1;
     }
 
     .rank-row {
@@ -184,7 +165,7 @@
       align-items: center;
       justify-content: space-between;
       background: rgba(0, 0, 0, 0.25);
-      padding: 7px 10px;
+      padding: 8px 10px;
       border-radius: 9px;
       font-size: 12.5px;
     }
@@ -223,7 +204,7 @@
       color: var(--text-muted);
       background: rgba(255, 255, 255, 0.08);
       border: none;
-      padding: 3px 8px;
+      padding: 4px 8px;
       border-radius: 6px;
       cursor: pointer;
     }
@@ -282,6 +263,11 @@
     .btn-mini.hint {
       border-color: rgba(244, 196, 48, 0.5);
       color: var(--accent-gold);
+    }
+
+    .btn-mini.hint:disabled {
+      opacity: 0.5;
+      cursor: default;
     }
 
     .boards-wrapper {
@@ -441,18 +427,22 @@
       <div class="header-banner">
         <div class="badge-xmas">🎄 KEYESCAPE X-MAS EVENT</div>
         <h1 class="title-main">포스터 <span>틀린그림찾기</span></h1>
-        <p class="subtitle">다른 그림 5곳을 모두 찾아 최단 기록에 도전하세요!</p>
+        <p class="subtitle">랜덤 테마 포스터 속 다른 그림 5곳을 찾아보세요!</p>
       </div>
 
       <div class="card-box">
         <div class="section-label">
-          <span>테마 포스터 선택</span>
-          <span id="poster-count-label" style="color:var(--text-muted); font-weight:500;">총 8종</span>
+          <span>📌 게임 안내</span>
+          <span style="color:var(--text-muted); font-weight:500;">테마 8종 랜덤 출제</span>
         </div>
-        <div id="poster-grid" class="poster-grid"></div>
+        <ul class="rule-list">
+          <li>• 위아래 포스터를 비교해 <strong>다른 부분 5곳</strong>을 터치하세요.</li>
+          <li>• <strong>오답 터치:</strong> +1.5초 페널티 부과</li>
+          <li>• <strong>힌트 사용:</strong> +3.0초 추가 (두 그림이 겹쳐지며 깜빡임)</li>
+        </ul>
       </div>
 
-      <button type="button" id="btn-start-game" class="btn-primary">게임 시작하기 (5곳 찾기)</button>
+      <button type="button" id="btn-start-game" class="btn-primary">🎲 랜덤 포스터로 시작하기</button>
 
       <div class="card-box" style="flex:1; display:flex; flex-direction:column; min-height:0;">
         <div class="section-label">
@@ -532,7 +522,6 @@
       { id: 'p8', title: 'NOSTALGIA VISTA', src: 'posters/poster8.jpg' }
     ];
 
-    let selectedPosterId = 'random';
     let staffMode = false;
 
     let leaderboard = JSON.parse(localStorage.getItem('keyescape_xmas_rank') || 'null') || [
@@ -542,8 +531,8 @@
     ];
 
     const TOTAL_SPOTS = 5;
-    let originalImg = null;
-    let modifiedBuffer = null;
+    let baseSharpBuffer = null; // 선명도 보정된 원본 기준 캔버스
+    let modifiedBuffer = null;  // 보정된 원본을 복제해 5곳을 변형한 캔버스
     let spots = [];
     let wrongMarks = [];
     let startTime = 0;
@@ -552,38 +541,12 @@
     let isPlaying = false;
     let currentThemeTitle = '';
     let lastClearMs = 0;
+    let hintOverlayUntil = 0;
 
     const canvasTop = document.getElementById('canvas-top');
     const canvasBottom = document.getElementById('canvas-bottom');
     const ctxTop = canvasTop.getContext('2d');
     const ctxBottom = canvasBottom.getContext('2d');
-
-    function renderPosterGrid() {
-      const grid = document.getElementById('poster-grid');
-      grid.innerHTML = '';
-
-      const randomChip = document.createElement('div');
-      randomChip.className = 'poster-chip' + (selectedPosterId === 'random' ? ' selected' : '');
-      randomChip.textContent = '🎲 랜덤 출제';
-      randomChip.onclick = () => {
-        selectedPosterId = 'random';
-        renderPosterGrid();
-      };
-      grid.appendChild(randomChip);
-
-      POSTERS.forEach((p) => {
-        const chip = document.createElement('div');
-        chip.className = 'poster-chip' + (selectedPosterId === p.id ? ' selected' : '');
-        chip.textContent = p.title;
-        chip.onclick = () => {
-          selectedPosterId = p.id;
-          renderPosterGrid();
-        };
-        grid.appendChild(chip);
-      });
-
-      document.getElementById('poster-count-label').textContent = `총 ${POSTERS.length}종`;
-    }
 
     function formatTime(ms) {
       const totalSec = ms / 1000;
@@ -638,49 +601,108 @@
     }
 
     // =========================================================================
-    // 자연스러운 포스터 변형 엔진 (원형 티 없이 인쇄물 자체를 수정한 듯한 효과)
-    // 1. strokeAdd: 글자/일러스트 윤곽선에서 잉크 색을 추출해 자연스러운 획/점 추가
-    // 2. selectiveColor: 동그란 영역이 아닌 특정 사물/글자 픽셀 색상만 정밀 교체
-    // 3. seamlessErase: 작은 글자나 장식을 주변 배경 결로 자연스럽게 지우기
-    // 4. organicFlip: 작은 소품/문양만 티 나지 않게 좌우 반전
+    // 1. 캡처본 화질 개선: 원본 이미지를 선명도/대비 보정해 기준 원본으로 생성
     // =========================================================================
-    function generateNaturalDifferences(img) {
+    function createSharpenedBase(img) {
       const w = img.naturalWidth || img.width;
       const h = img.naturalHeight || img.height;
+
+      const base = document.createElement('canvas');
+      base.width = w;
+      base.height = h;
+      const ctx = base.getContext('2d', { willReadFrequently: true });
+
+      // 기본 대비/채도 미세 보정 후 그리기
+      ctx.filter = 'contrast(106%) saturate(105%)';
+      ctx.drawImage(img, 0, 0, w, h);
+      ctx.filter = 'none';
+
+      // 경량 샤프닝(Unsharp Mask) 커널 적용으로 캡처 이미지의 흐릿함 완화
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const src = imgData.data;
+      const out = ctx.createImageData(w, h);
+      const dst = out.data;
+
+      const amount = 0.38; // 과도한 노이즈 없이 또렷하게 만드는 강도
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const i = (y * w + x) * 4;
+          const up = ((y - 1) * w + x) * 4;
+          const dn = ((y + 1) * w + x) * 4;
+          const lt = (y * w + (x - 1)) * 4;
+          const rt = (y * w + (x + 1)) * 4;
+
+          for (let c = 0; c < 3; c++) {
+            const blur = (src[up + c] + src[dn + c] + src[lt + c] + src[rt + c]) * 0.25;
+            const sharp = src[i + c] + (src[i + c] - blur) * amount;
+            dst[i + c] = sharp < 0 ? 0 : (sharp > 255 ? 255 : sharp);
+          }
+          dst[i + 3] = 255;
+        }
+      }
+
+      // 테두리 1px 복사
+      for (let x = 0; x < w; x++) {
+        const topI = x * 4;
+        const botI = ((h - 1) * w + x) * 4;
+        for (let c = 0; c < 4; c++) {
+          dst[topI + c] = src[topI + c];
+          dst[botI + c] = src[botI + c];
+        }
+      }
+      for (let y = 0; y < h; y++) {
+        const lI = (y * w) * 4;
+        const rI = (y * w + (w - 1)) * 4;
+        for (let c = 0; c < 4; c++) {
+          dst[lI + c] = src[lI + c];
+          dst[rI + c] = src[rI + c];
+        }
+      }
+
+      ctx.putImageData(out, 0, 0);
+      return base;
+    }
+
+    // =========================================================================
+    // 2. 자연스러운 변형만 생성 (모자이크/뭉개짐 배제, 선명화된 원본 기준)
+    // - strokeAdd: 글자나 선의 잉크 색상을 추출해 자연스러운 획/점 연장
+    // - selectiveColor: 특정 사물/글자의 색상 픽셀만 정밀하게 다른 색으로 교체
+    // - organicFlip: 대칭성이 있는 소품/문양만 부드럽게 좌우 반전
+    // =========================================================================
+    function generateCleanDifferences(sharpBaseCanvas) {
+      const w = sharpBaseCanvas.width;
+      const h = sharpBaseCanvas.height;
 
       const off = document.createElement('canvas');
       off.width = w;
       off.height = h;
       const octx = off.getContext('2d', { willReadFrequently: true });
-      octx.drawImage(img, 0, 0, w, h);
+      octx.drawImage(sharpBaseCanvas, 0, 0);
 
       const srcData = octx.getImageData(0, 0, w, h);
       const pixels = srcData.data;
 
-      // 이미지 전체에서 디테일(글자 획, 일러스트 선, 색상 대비)이 살아있는 후보 지점 탐색
       const candidates = [];
       const step = Math.max(8, Math.floor(Math.min(w, h) / 48));
-      const marginX = Math.floor(w * 0.13);
-      const marginY = Math.floor(h * 0.13);
+      const marginX = Math.floor(w * 0.14);
+      const marginY = Math.floor(h * 0.14);
 
       for (let y = marginY; y < h - marginY; y += step) {
         for (let x = marginX; x < w - marginX; x += step) {
           const idx = (y * w + x) * 4;
           const r = pixels[idx], g = pixels[idx + 1], b = pixels[idx + 2];
 
-          // 우측 및 하단 인접 픽셀과의 대비(엣지 강도) 계산
           const idxR = (y * w + Math.min(w - 1, x + 4)) * 4;
           const idxD = (Math.min(h - 1, y + 4) * w + x) * 4;
           const diffR = Math.abs(r - pixels[idxR]) + Math.abs(g - pixels[idxR + 1]) + Math.abs(b - pixels[idxR + 2]);
           const diffD = Math.abs(r - pixels[idxD]) + Math.abs(g - pixels[idxD + 1]) + Math.abs(b - pixels[idxD + 2]);
           const edgeScore = diffR + diffD;
 
-          // 채도 계산 (컬러 소품 감지용)
           const maxC = Math.max(r, g, b);
           const minC = Math.min(r, g, b);
           const satScore = maxC - minC;
 
-          if (edgeScore > 110 || satScore > 65) {
+          if (edgeScore > 125 || satScore > 75) {
             candidates.push({
               x, y,
               nx: x / w,
@@ -693,7 +715,6 @@
         }
       }
 
-      // 후보 섞기
       for (let i = candidates.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
@@ -701,37 +722,33 @@
 
       const selected = [];
       const minDist = 0.21;
-      const modes = ['strokeAdd', 'selectiveColor', 'seamlessErase', 'organicFlip', 'strokeAdd'];
+      const modes = ['strokeAdd', 'selectiveColor', 'organicFlip', 'strokeAdd', 'selectiveColor'];
 
       for (const cand of candidates) {
         if (selected.length >= TOTAL_SPOTS) break;
         if (selected.some((s) => Math.hypot(s.nx - cand.nx, s.ny - cand.ny) < minDist)) continue;
 
         let mode = modes[selected.length % modes.length];
-        if (mode === 'selectiveColor' && cand.satScore < 55) mode = 'strokeAdd';
-        if (mode === 'strokeAdd' && cand.edgeScore < 120) mode = 'seamlessErase';
+        if (mode === 'selectiveColor' && cand.satScore < 65) {
+          mode = 'strokeAdd';
+        }
 
         selected.push({
           ...cand,
           mode,
-          nr: 0.055,
-          found: false,
-          hintPulse: 0
+          found: false
         });
       }
 
-      // 각 지점에 원형 티가 나지 않는 자연스러운 변형 적용
       selected.forEach((spot) => {
         const cx = spot.x;
         const cy = spot.y;
         const size = Math.max(14, Math.round(Math.min(w, h) * 0.036));
 
         if (spot.mode === 'strokeAdd') {
-          // 1. 글자나 선에서 가장 진한 잉크 색상을 추출하여 자연스러운 획/장식 추가
           let inkR = spot.r, inkG = spot.g, inkB = spot.b;
           let bestContrast = -1;
 
-          // 주변 평균 밝기 계산
           let bgSum = 0, cnt = 0;
           for (let dy = -size; dy <= size; dy += 3) {
             for (let dx = -size; dx <= size; dx += 3) {
@@ -744,7 +761,6 @@
           }
           const avgLum = bgSum / cnt;
 
-          // 배경과 대비가 가장 큰 잉크 픽셀 샘플링
           for (let dy = -size; dy <= size; dy += 2) {
             for (let dx = -size; dx <= size; dx += 2) {
               const px = Math.min(w - 1, Math.max(0, cx + dx));
@@ -762,42 +778,38 @@
           }
 
           octx.save();
-          octx.strokeStyle = `rgba(${inkR}, ${inkG}, ${inkB}, 0.92)`;
-          octx.fillStyle = `rgba(${inkR}, ${inkG}, ${inkB}, 0.92)`;
+          octx.strokeStyle = `rgba(${inkR}, ${inkG}, ${inkB}, 0.94)`;
+          octx.fillStyle = `rgba(${inkR}, ${inkG}, ${inkB}, 0.94)`;
           octx.lineCap = 'round';
           octx.lineJoin = 'round';
           octx.lineWidth = Math.max(2.2, size * 0.14);
 
           const stylePick = Math.floor(Math.random() * 3);
-          const angle = Math.random() * Math.PI * 2;
+          const angle = (Math.floor(Math.random() * 8) * Math.PI) / 4; // 45도 단위 직선/대각선으로 글자 획처럼 자연스럽게
           const len = size * 0.72;
 
           if (stylePick === 0) {
-            // 글자 획 연장 (예: E->F, I->L, 가로/세로 획 추가)
             octx.beginPath();
-            octx.moveTo(cx - Math.cos(angle) * (len * 0.3), cy - Math.sin(angle) * (len * 0.3));
+            octx.moveTo(cx - Math.cos(angle) * (len * 0.25), cy - Math.sin(angle) * (len * 0.25));
             octx.lineTo(cx + Math.cos(angle) * len, cy + Math.sin(angle) * len);
             octx.stroke();
           } else if (stylePick === 1) {
-            // 작은 기호/악센트 획 하나 추가 (점 또는 짧은 대시)
             octx.beginPath();
             octx.moveTo(cx, cy);
-            octx.lineTo(cx + len * 0.65, cy - len * 0.45);
+            octx.lineTo(cx + len * 0.65, cy);
             octx.stroke();
             octx.beginPath();
-            octx.arc(cx + len * 0.85, cy - len * 0.6, Math.max(1.8, size * 0.08), 0, Math.PI * 2);
+            octx.arc(cx + len * 0.9, cy, Math.max(1.8, size * 0.085), 0, Math.PI * 2);
             octx.fill();
           } else {
-            // 곡선 꼬리 획 추가
             octx.beginPath();
             octx.moveTo(cx, cy);
-            octx.quadraticCurveTo(cx + len * 0.5, cy + len * 0.5, cx + len, cy - len * 0.1);
+            octx.quadraticCurveTo(cx + len * 0.45, cy + len * 0.45, cx + len * 0.95, cy);
             octx.stroke();
           }
           octx.restore();
 
         } else if (spot.mode === 'selectiveColor') {
-          // 2. 원형 마스크 없이 '특정 색상 계열' 픽셀만 골라서 색조 변경 (사물 자체 색만 바뀜)
           const box = Math.round(size * 1.45);
           const x0 = Math.max(0, cx - box);
           const y0 = Math.max(0, cy - box);
@@ -813,11 +825,9 @@
               const i = (py * bw + px) * 4;
               const r = d[i], g = d[i + 1], b = d[i + 2];
 
-              // 목표 색상과의 거리 계산 (비슷한 색상의 사물/글자만 선택)
               const colorDist = Math.hypot(r - targetR, g - targetG, b - targetB);
-              if (colorDist < 85) {
-                const weight = 1 - colorDist / 85;
-                // 채널 스왑으로 자연스러운 다른 원색으로 변경
+              if (colorDist < 80) {
+                const weight = 1 - colorDist / 80;
                 const newR = b;
                 const newG = r;
                 const newB = g;
@@ -829,36 +839,8 @@
           }
           octx.putImageData(patch, x0, y0);
 
-        } else if (spot.mode === 'seamlessErase') {
-          // 3. 불규칙 다각형 클론으로 작은 글자/장식 감쪽같이 지우기
-          const box = Math.round(size * 0.95);
-          const shiftX = (cx > w * 0.5 ? -1 : 1) * Math.round(box * 1.35);
-          const shiftY = (cy > h * 0.5 ? -1 : 1) * Math.round(box * 0.35);
-
-          const patchCanvas = document.createElement('canvas');
-          patchCanvas.width = box * 2;
-          patchCanvas.height = box * 2;
-          const pctx = patchCanvas.getContext('2d');
-
-          pctx.drawImage(
-            img,
-            cx - box + shiftX, cy - box + shiftY, box * 2, box * 2,
-            0, 0, box * 2, box * 2
-          );
-
-          // 가장자리 투명화 (티 안 나게 블렌딩)
-          pctx.globalCompositeOperation = 'destination-in';
-          const grad = pctx.createRadialGradient(box, box, box * 0.35, box, box, box);
-          grad.addColorStop(0, 'rgba(0,0,0,1)');
-          grad.addColorStop(1, 'rgba(0,0,0,0)');
-          pctx.fillStyle = grad;
-          pctx.fillRect(0, 0, box * 2, box * 2);
-
-          octx.drawImage(patchCanvas, cx - box, cy - box);
-
         } else if (spot.mode === 'organicFlip') {
-          // 4. 소품/심볼의 방향만 자연스럽게 좌우 반전
-          const box = Math.round(size * 1.1);
+          const box = Math.round(size * 1.05);
           const flipCanvas = document.createElement('canvas');
           flipCanvas.width = box * 2;
           flipCanvas.height = box * 2;
@@ -867,11 +849,11 @@
           fctx.save();
           fctx.translate(box * 2, 0);
           fctx.scale(-1, 1);
-          fctx.drawImage(img, cx - box, cy - box, box * 2, box * 2, 0, 0, box * 2, box * 2);
+          fctx.drawImage(sharpBaseCanvas, cx - box, cy - box, box * 2, box * 2, 0, 0, box * 2, box * 2);
           fctx.restore();
 
           fctx.globalCompositeOperation = 'destination-in';
-          const grad = fctx.createRadialGradient(box, box, box * 0.4, box, box, box);
+          const grad = fctx.createRadialGradient(box, box, box * 0.45, box, box, box);
           grad.addColorStop(0, 'rgba(0,0,0,1)');
           grad.addColorStop(1, 'rgba(0,0,0,0)');
           fctx.fillStyle = grad;
@@ -890,12 +872,12 @@
     }
 
     function fitCanvases() {
-      if (!originalImg) return;
+      if (!baseSharpBuffer) return;
       const wrapper = document.getElementById('boards-wrapper');
       const availW = wrapper.clientWidth - 4;
       const availH = (wrapper.clientHeight - 12) / 2;
 
-      const imgRatio = originalImg.width / originalImg.height;
+      const imgRatio = baseSharpBuffer.width / baseSharpBuffer.height;
       let drawW = availW;
       let drawH = drawW / imgRatio;
 
@@ -911,7 +893,7 @@
     }
 
     function drawGameFrame(now) {
-      if (!isPlaying || !originalImg || !modifiedBuffer) return;
+      if (!isPlaying || !baseSharpBuffer || !modifiedBuffer) return;
 
       const elapsed = (now - startTime) + penaltyMs;
       document.getElementById('timer-display').textContent = formatTime(elapsed);
@@ -919,44 +901,56 @@
       const w = canvasTop.width;
       const h = canvasTop.height;
 
+      // 상단: 선명화 보정된 원본 출력
       ctxTop.clearRect(0, 0, w, h);
-      ctxTop.drawImage(originalImg, 0, 0, w, h);
+      ctxTop.globalAlpha = 1;
+      ctxTop.drawImage(baseSharpBuffer, 0, 0, w, h);
 
+      // 하단: 변형본 출력
       ctxBottom.clearRect(0, 0, w, h);
+      ctxBottom.globalAlpha = 1;
       ctxBottom.drawImage(modifiedBuffer, 0, 0, w, h);
 
+      // 힌트 활성화 중이면 두 그림이 서로 페이드되며 교차 깜빡임 (다른 부분만 미세하게 아른거림)
+      const hintBtn = document.getElementById('btn-hint');
+      if (hintOverlayUntil > now) {
+        hintBtn.disabled = true;
+        const fadeAlpha = (Math.sin(now / 110) + 1) * 0.5; // 0.0 ~ 1.0 부드러운 페이드 왕복
+
+        ctxTop.save();
+        ctxTop.globalAlpha = fadeAlpha;
+        ctxTop.drawImage(modifiedBuffer, 0, 0, w, h);
+        ctxTop.restore();
+
+        ctxBottom.save();
+        ctxBottom.globalAlpha = fadeAlpha;
+        ctxBottom.drawImage(baseSharpBuffer, 0, 0, w, h);
+        ctxBottom.restore();
+      } else {
+        hintBtn.disabled = false;
+      }
+
+      // 이미 찾은 정답 표시
       spots.forEach((s) => {
+        if (!s.found) return;
         const x = s.nx * w;
         const y = s.ny * h;
         const r = Math.min(w, h) * 0.065;
 
-        if (s.found) {
-          [ctxTop, ctxBottom].forEach((ctx) => {
-            ctx.save();
-            ctx.strokeStyle = '#2ec4b6';
-            ctx.lineWidth = 3.5;
-            ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
-            ctx.shadowBlur = 6;
-            ctx.beginPath();
-            ctx.arc(x, y, r, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.restore();
-          });
-        } else if (s.hintPulse > now) {
-          const pulse = 1 + Math.sin(now / 90) * 0.25;
-          [ctxTop, ctxBottom].forEach((ctx) => {
-            ctx.save();
-            ctx.strokeStyle = '#f4c430';
-            ctx.lineWidth = 3;
-            ctx.setLineDash([5, 4]);
-            ctx.beginPath();
-            ctx.arc(x, y, r * pulse, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.restore();
-          });
-        }
+        [ctxTop, ctxBottom].forEach((ctx) => {
+          ctx.save();
+          ctx.strokeStyle = '#2ec4b6';
+          ctx.lineWidth = 3.5;
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+          ctx.shadowBlur = 6;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        });
       });
 
+      // 오답 X 표시
       wrongMarks = wrongMarks.filter((m) => now - m.createdAt < 650);
       wrongMarks.forEach((m) => {
         const x = m.nx * w;
@@ -985,7 +979,6 @@
       const nx = (e.clientX - rect.left) / rect.width;
       const ny = (e.clientY - rect.top) / rect.height;
 
-      // 변형 크기는 정교해졌지만 터치 판정 반경은 넉넉하게 유지
       let hit = false;
       for (const spot of spots) {
         if (spot.found) continue;
@@ -1014,20 +1007,22 @@
     canvasTop.addEventListener('pointerdown', handleBoardTap);
     canvasBottom.addEventListener('pointerdown', handleBoardTap);
 
+    // 무조건 8종 중 랜덤 출제
     document.getElementById('btn-start-game').addEventListener('click', () => {
-      const chosen = selectedPosterId === 'random'
-        ? POSTERS[Math.floor(Math.random() * POSTERS.length)]
-        : POSTERS.find((p) => p.id === selectedPosterId) || POSTERS[0];
-
+      const chosen = POSTERS[Math.floor(Math.random() * POSTERS.length)];
       currentThemeTitle = chosen.title;
+
       const img = new Image();
       img.onload = () => {
-        originalImg = img;
-        const result = generateNaturalDifferences(img);
+        // 1. 먼저 원본 이미지를 선명도 보정한 기준 원본으로 저장
+        baseSharpBuffer = createSharpenedBase(img);
+        // 2. 선명화된 기준 원본을 복제해 5곳 변형 생성
+        const result = generateCleanDifferences(baseSharpBuffer);
         modifiedBuffer = result.buffer;
         spots = result.spots;
         wrongMarks = [];
         penaltyMs = 0;
+        hintOverlayUntil = 0;
 
         document.getElementById('found-display').textContent = `0 / ${TOTAL_SPOTS}`;
         switchScreen('screen-game');
@@ -1044,13 +1039,12 @@
       img.src = chosen.src;
     });
 
+    // 힌트 버튼: 두 그림이 겹쳐지며 페이드 인/아웃으로 깜빡임
     document.getElementById('btn-hint').addEventListener('click', () => {
-      if (!isPlaying) return;
-      const target = spots.find((s) => !s.found);
-      if (!target) return;
+      if (!isPlaying || hintOverlayUntil > performance.now()) return;
       penaltyMs += 3000;
-      target.hintPulse = performance.now() + 2200;
-      showToast('힌트 사용! +3.0초 추가');
+      hintOverlayUntil = performance.now() + 2600;
+      showToast('힌트 발동! +3.0초 (깜빡이는 부분을 찾으세요)');
     });
 
     document.getElementById('btn-quit').addEventListener('click', () => {
@@ -1134,7 +1128,6 @@
       tickSnow();
     })();
 
-    renderPosterGrid();
     renderLeaderboard();
   </script>
 </body>
